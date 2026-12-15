@@ -1,0 +1,29 @@
+# Dependencias y compilados
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Pruebas
+test-results/
+playwright-report/
+coverage/
+
+# Cachés e intermedios regenerables (el Taller y los horneados)
+.cache/
+**/cache/
+**/intermedios/
+
+# Videos de captura de movimiento (nunca se suben)
+art/capturas/
+
+# Sistema y editores
+.DS_Store
+*.log
+.idea/
+.vscode/
+
+# Secretos y ajustes locales
+.env
+.env.*
+.claude/settings.local.json
