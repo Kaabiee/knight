@@ -1,0 +1,103 @@
+{
+  "_nota": "Armaduras provisionales del prototipo en gris. Cada zona lista sus capas de fuera hacia dentro. Peso en kg (afecta a la estamina).",
+  "maniqui_gambeson": {
+    "nombre": "Gambesón y yelmo",
+    "peso": 9,
+    "zonas": {
+      "cabeza": [
+        "placas",
+        "acolchado"
+      ],
+      "cuello": [
+        "acolchado"
+      ],
+      "torso": [
+        "acolchado"
+      ],
+      "brazos": [
+        "acolchado"
+      ],
+      "manos": [],
+      "piernas": [
+        "acolchado"
+      ]
+    },
+    "huecos": []
+  },
+  "maniqui_malla": {
+    "nombre": "Maniquí de malla",
+    "peso": 14,
+    "zonas": {
+      "cabeza": [
+        "placas",
+        "acolchado"
+      ],
+      "cuello": [
+        "malla",
+        "acolchado"
+      ],
+      "torso": [
+        "malla",
+        "acolchado"
+      ],
+      "brazos": [
+        "malla",
+        "acolchado"
+      ],
+      "manos": [
+        "acolchado"
+      ],
+      "piernas": [
+        "malla"
+      ]
+    },
+    "huecos": []
+  },
+  "maniqui_placas": {
+    "nombre": "Maniquí de placas",
+    "peso": 25,
+    "zonas": {
+      "cabeza": [
+        "placas",
+        "acolchado"
+      ],
+      "cuello": [
+        "malla",
+        "acolchado"
+      ],
+      "torso": [
+        "placas",
+        "malla",
+        "acolchado"
+      ],
+      "brazos": [
+        "placas",
+        "malla"
+      ],
+      "manos": [
+        "placas"
+      ],
+      "piernas": [
+        "placas",
+        "malla"
+      ]
+    },
+    "huecos": [
+      "cuello",
+      "brazos"
+    ]
+  },
+  "sin_armadura": {
+    "nombre": "Sin armadura",
+    "peso": 0,
+    "zonas": {
+      "cabeza": [],
+      "cuello": [],
+      "torso": [],
+      "brazos": [],
+      "manos": [],
+      "piernas": []
+    },
+    "huecos": []
+  }
+}

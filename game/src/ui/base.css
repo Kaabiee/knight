@@ -1,0 +1,27 @@
+:root {
+  --tinta: #f1e9d8;
+  --tinta-suave: #b9ad95;
+  --oro: #d6b26a;
+  --sangre: #b8382f;
+  --fondo: rgba(14, 12, 10, 0.82);
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --sans: -apple-system, 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0c0a; color: var(--tinta); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+#lienzo { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; outline: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui > * { pointer-events: auto; }
+.panel-depuracion {
+  position: fixed; top: 10px; right: 10px; z-index: 50; min-width: 168px; padding: 8px 10px;
+  font: 11px/1.45 ui-monospace, 'SF Mono', Menlo, monospace; color: #d9d4c8;
+  background: rgba(10, 10, 10, 0.72); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; pointer-events: none;
+}
+.panel-depuracion div { display: flex; justify-content: space-between; gap: 12px; }
+.panel-depuracion span { color: #8f897c; }
+.panel-depuracion b { font-weight: 500; }
+.panel-depuracion .fps { font-size: 20px; font-weight: 600; justify-content: flex-start; gap: 4px; margin-bottom: 2px; }
+.panel-depuracion .fps small { font-size: 10px; color: #8f897c; align-self: flex-end; margin-bottom: 4px; }
+.panel-depuracion .ok { color: #7fd17f; }
+.panel-depuracion .medio { color: #e8c25a; }
+.panel-depuracion .mal { color: #ef6b5b; }

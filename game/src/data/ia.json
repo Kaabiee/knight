@@ -1,0 +1,6 @@
+{
+  "escudero":       { "nombre": "Escudero",         "reaccionMs": 450, "probBloqueo": 0.35, "probParada": 0.05, "probFinta": 0.0,  "agresividad": 0.45, "errorDireccion": 0.35 },
+  "caballero":      { "nombre": "Caballero",        "reaccionMs": 320, "probBloqueo": 0.6,  "probParada": 0.2,  "probFinta": 0.08, "agresividad": 0.55, "errorDireccion": 0.2 },
+  "campeon":        { "nombre": "Campeón",          "reaccionMs": 220, "probBloqueo": 0.8,  "probParada": 0.45, "probFinta": 0.18, "agresividad": 0.6,  "errorDireccion": 0.1 },
+  "maestro_armas":  { "nombre": "Maestro de armas", "reaccionMs": 150, "probBloqueo": 0.92, "probParada": 0.75, "probFinta": 0.28, "agresividad": 0.65, "errorDireccion": 0.04 }
+}

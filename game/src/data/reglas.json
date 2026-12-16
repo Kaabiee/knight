@@ -1,0 +1,61 @@
+{
+  "ticksPorSegundo": 60,
+  "subpasosImpacto": 4,
+  "vidaMax": 100,
+  "estaminaMax": 100,
+  "asaltosParaGanar": 2,
+  "pausaEntreAsaltosTicks": 150,
+  "movimiento": {
+    "caminar": 3.0,
+    "correr": 5.2,
+    "atras": 0.75,
+    "bloqueando": 0.6,
+    "preparando": 0.55,
+    "golpeando": 0.35,
+    "recuperando": 0.45,
+    "aceleracion": 14,
+    "giroLibreGradosSeg": 720,
+    "giroGolpeGradosSeg": 160,
+    "esquivaDistancia": 2.0,
+    "esquivaTicks": 14
+  },
+  "estamina": {
+    "regenPorSeg": 24,
+    "retrasoRegenTicks": 45,
+    "regenBloqueando": 0.3,
+    "correrPorSeg": 7,
+    "encadenadoExtra": 0.35,
+    "finta": 10,
+    "patada": 16,
+    "esquiva": 15,
+    "bloqueoPorDanio": 0.45,
+    "lentitudSinEstamina": 1.4
+  },
+  "combate": {
+    "anguloBloqueoGrados": 140,
+    "rebotePorBloqueoTicks": 10,
+    "aturdimientoParadaTicks": 34,
+    "ventanaContraataqueTicks": 40,
+    "contraataquePreparacion": 0.55,
+    "encadenadoPreparacion": 0.85,
+    "encadenarDesdeTick": 4,
+    "guardiaRotaTicks": 36,
+    "pausaImpactoTicks": 3,
+    "danioFuerte": 15,
+    "patada": { "preparacion": 9, "golpe": 6, "recuperacion": 18, "alcance": 1.45, "anguloGrados": 90, "danio": 4, "estaminaRival": 20 }
+  },
+  "zonas": {
+    "cabeza": 1.5,
+    "cuello": 1.6,
+    "torso": 1.0,
+    "brazos": 0.7,
+    "manos": 0.5,
+    "piernas": 0.8
+  },
+  "matriz": {
+    "corte":       { "ninguna": 1.0, "acolchado": 0.6, "malla": 0.25, "placas": 0.05 },
+    "estocada":    { "ninguna": 1.0, "acolchado": 0.7, "malla": 0.5,  "placas": 0.1, "placasHueco": 0.9 },
+    "contundente": { "ninguna": 0.8, "acolchado": 0.6, "malla": 0.7,  "placas": 0.45 }
+  },
+  "capaInferiorSuma": 0.15
+}

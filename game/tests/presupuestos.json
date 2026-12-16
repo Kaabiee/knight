@@ -1,0 +1,10 @@
+{
+  "_nota": "Presupuestos de la sección 18 del plan. Se afinan en F2.",
+  "descargaHastaMenuMb": 80,
+  "cargaHastaMenuMs": 10000,
+  "llamadasDibujo": 800,
+  "triangulosVisibles": 3000000,
+  "memoriaPestanaMb": 3000,
+  "cuadroMedioMs": 17.5,
+  "picoCuadroMs": 33
+}

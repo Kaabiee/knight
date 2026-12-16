@@ -1,0 +1,23 @@
+{
+  "_nota": "Teclas reasignables. Códigos de KeyboardEvent.code; ratón: Raton0 (izq), Raton1 (rueda), Raton2 (der), RuedaArriba, RuedaAbajo.",
+  "adelante": ["KeyW"],
+  "atras": ["KeyS"],
+  "izquierda": ["KeyA"],
+  "derecha": ["KeyD"],
+  "correr": ["ShiftLeft"],
+  "atacar": ["Raton0"],
+  "estocada": ["RuedaArriba", "KeyF"],
+  "bloquear": ["Raton2"],
+  "finta": ["KeyQ"],
+  "patada": ["KeyE"],
+  "esquivar": ["Space"],
+  "camara": ["KeyV"],
+  "hombro": ["KeyC"],
+  "fijar": ["Raton1", "Tab"],
+  "pausa": ["Escape"],
+  "depHitboxes": ["F1"],
+  "depCamaraLenta": ["F2"],
+  "depCamaraLibre": ["F3"],
+  "depPanelIA": ["F4"],
+  "depEstadisticas": ["Backquote"]
+}

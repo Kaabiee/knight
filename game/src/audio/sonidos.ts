@@ -1,0 +1,169 @@
+import type { Vec3 } from '../core/eventos.ts';
+
+/**
+ * Sonidos provisionales sintetizados con Web Audio (F1): sin sonido el combate se lee peor.
+ * En F9 se cambian por grabaciones reales; las llamadas se quedan igual.
+ */
+export class Sonidos {
+  private ctx: AudioContext | null = null;
+  private maestro!: GainNode;
+  private ruido!: AudioBuffer;
+  volumen = 0.7;
+
+  /** El navegador solo deja crear el audio tras un gesto del jugador. */
+  activar(): void {
+    if (this.ctx) {
+      void this.ctx.resume();
+      return;
+    }
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    this.ctx = new AudioContext({ latencyHint: 'interactive' });
+    this.maestro = this.ctx.createGain();
+    this.maestro.gain.value = this.volumen;
+    const comp = this.ctx.createDynamicsCompressor();
+    this.maestro.connect(comp).connect(this.ctx.destination);
+    const n = this.ctx.sampleRate;
+    this.ruido = this.ctx.createBuffer(1, n, n);
+    const d = this.ruido.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  }
+
+  oyente(pos: Vec3, yaw: number): void {
+    const c = this.ctx;
+    if (!c) return;
+    const l = c.listener;
+    const t = c.currentTime;
+    if (l.positionX) {
+      l.positionX.setValueAtTime(pos.x, t); l.positionY.setValueAtTime(pos.y, t); l.positionZ.setValueAtTime(pos.z, t);
+      l.forwardX.setValueAtTime(-Math.sin(yaw), t); l.forwardY.setValueAtTime(0, t); l.forwardZ.setValueAtTime(-Math.cos(yaw), t);
+      l.upX.setValueAtTime(0, t); l.upY.setValueAtTime(1, t); l.upZ.setValueAtTime(0, t);
+    }
+  }
+
+  private salida(pos?: Vec3): AudioNode {
+    const c = this.ctx!;
+    if (!pos) return this.maestro;
+    const p = c.createPanner();
+    p.panningModel = 'HRTF';
+    p.distanceModel = 'inverse';
+    p.refDistance = 1.5;
+    p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z;
+    p.connect(this.maestro);
+    return p;
+  }
+
+  private golpeRuido(dest: AudioNode, t: number, dur: number, frec: number, q: number, vol: number, tipo: BiquadFilterType = 'bandpass'): void {
+    const c = this.ctx!;
+    const s = c.createBufferSource();
+    s.buffer = this.ruido;
+    s.playbackRate.value = 0.8 + Math.random() * 0.4;
+    const f = c.createBiquadFilter();
+    f.type = tipo;
+    f.frequency.value = frec;
+    f.Q.value = q;
+    const g = c.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f).connect(g).connect(dest);
+    s.start(t, Math.random() * 0.5, dur + 0.05);
+  }
+
+  /** Campana metálica: parciales inarmónicos con caída rápida. */
+  private campana(dest: AudioNode, t: number, base: number, dur: number, vol: number): void {
+    const c = this.ctx!;
+    for (const [k, a] of [[1, 1], [2.76, 0.6], [5.4, 0.35], [8.93, 0.2]] as const) {
+      const o = c.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = base * k * (1 + (Math.random() - 0.5) * 0.02);
+      const g = c.createGain();
+      g.gain.setValueAtTime(vol * a, t);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + dur / k ** 0.3);
+      o.connect(g).connect(dest);
+      o.start(t);
+      o.stop(t + dur + 0.1);
+    }
+  }
+
+  golpe(material: string, fuerte: boolean, pos: Vec3): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, d = this.salida(pos);
+    const v = fuerte ? 1 : 0.6;
+    if (material === 'placas') {
+      this.campana(d, t, 520 + Math.random() * 120, 0.5, 0.25 * v);
+      this.golpeRuido(d, t, 0.08, 2500, 1.2, 0.6 * v);
+    } else if (material === 'malla') {
+      this.golpeRuido(d, t, 0.18, 4200, 0.8, 0.5 * v);
+      this.golpeRuido(d, t, 0.1, 900, 1, 0.5 * v);
+    } else {
+      this.golpeRuido(d, t, 0.14, 380, 1.4, 1.0 * v, 'lowpass');
+      this.golpeRuido(d, t, 0.06, 1500, 1, 0.4 * v);
+    }
+  }
+
+  bloqueo(pos: Vec3): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, d = this.salida(pos);
+    this.campana(d, t, 880 + Math.random() * 80, 0.7, 0.22);
+    this.golpeRuido(d, t, 0.05, 3000, 0.9, 0.7);
+  }
+
+  parada(pos: Vec3): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, d = this.salida(pos);
+    this.campana(d, t, 1250, 1.1, 0.28);
+    this.campana(d, t + 0.015, 1660, 0.9, 0.12);
+    this.golpeRuido(d, t, 0.3, 6500, 2, 0.25, 'highpass');
+  }
+
+  silbido(pos: Vec3): void {
+    if (!this.ctx) return;
+    const c = this.ctx, t = c.currentTime, d = this.salida(pos);
+    const s = c.createBufferSource();
+    s.buffer = this.ruido;
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 3;
+    f.frequency.setValueAtTime(500, t);
+    f.frequency.exponentialRampToValueAtTime(2200, t + 0.12);
+    f.frequency.exponentialRampToValueAtTime(700, t + 0.22);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.35, t + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    s.connect(f).connect(g).connect(d);
+    s.start(t, Math.random(), 0.3);
+  }
+
+  patada(acierto: boolean, pos: Vec3): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, d = this.salida(pos);
+    if (acierto) {
+      this.golpeRuido(d, t, 0.16, 160, 1.2, 1.2, 'lowpass');
+      this.campana(d, t, 300, 0.25, 0.08);
+    } else {
+      this.golpeRuido(d, t, 0.12, 700, 1, 0.15);
+    }
+  }
+
+  caida(pos: Vec3): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, d = this.salida(pos);
+    this.golpeRuido(d, t, 0.4, 120, 0.8, 1.2, 'lowpass');
+    this.golpeRuido(d, t + 0.08, 0.5, 2600, 0.7, 0.35);
+    this.campana(d, t + 0.05, 340, 0.8, 0.1);
+  }
+
+  /** Campana de inicio de asalto. */
+  inicioAsalto(): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.campana(this.maestro, t, 392, 2.2, 0.18);
+    this.campana(this.maestro, t + 0.35, 392, 2.2, 0.14);
+  }
+
+  esquiva(pos: Vec3): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, d = this.salida(pos);
+    this.golpeRuido(d, t, 0.18, 260, 0.7, 0.35, 'lowpass');
+  }
+}

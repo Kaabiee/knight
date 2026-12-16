@@ -1,0 +1,16 @@
+{
+  "espada_larga": {
+    "nombre": "Espada larga",
+    "clase": "espada_larga",
+    "peso": 1.5,
+    "largoHoja": 0.95,
+    "largoMango": 0.25,
+    "danio": { "corte": 34, "estocada": 30, "contundente": 12 },
+    "tiempos": {
+      "corte": { "preparacion": 24, "golpe": 9, "recuperacion": 20 },
+      "estocada": { "preparacion": 20, "golpe": 7, "recuperacion": 22 }
+    },
+    "estamina": { "corte": 14, "estocada": 12 },
+    "empujeBloqueo": 0.5
+  }
+}

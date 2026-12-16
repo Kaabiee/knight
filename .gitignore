@@ -27,3 +27,8 @@ art/capturas/
 .env
 .env.*
 .claude/settings.local.json
+
+# Proyecto del juego (F0)
+game/.cache/
+game/dist/
+game/node_modules/

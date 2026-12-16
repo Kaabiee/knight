@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 1v11M5 11h6M8 12v3%22 stroke=%22%23d6b26a%22 stroke-width=%221.6%22/%3E%3C/svg%3E" />
+    <title>El Taller · Liza de Acero</title>
+    <style>
+      body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #15130f; color: #e8dfcc; display: grid; place-items: center; min-height: 100vh; }
+      main { max-width: 560px; padding: 32px; }
+      h1 { font-family: Georgia, serif; font-weight: normal; letter-spacing: .04em; }
+      code { color: #d9b46a; }
+      button { font: inherit; padding: 6px 14px; background: #2a251d; color: inherit; border: 1px solid #5a4d36; border-radius: 4px; cursor: pointer; }
+      #estado { margin-top: 12px; color: #a99c82; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>El Taller</h1>
+      <p>Aquí vivirán las herramientas de creación (F2 en adelante). Por ahora solo comprueba que el plugin <code>guardar</code> puede escribir en el proyecto.</p>
+      <button id="probar">Probar guardado</button>
+      <div id="estado"></div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

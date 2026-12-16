@@ -1,0 +1,5 @@
+{
+  "asistido": { "nombre": "Asistido", "direccionBloqueo": "auto", "indicador": "siempre", "fijarAuto": true, "ventanaParadaTicks": 15 },
+  "clasico":  { "nombre": "Clásico",  "direccionBloqueo": "auto", "indicador": "inicio", "fijarAuto": false, "ventanaParadaTicks": 9 },
+  "maestro":  { "nombre": "Maestro",  "direccionBloqueo": "manual", "indicador": "ninguno", "fijarAuto": false, "ventanaParadaTicks": 6 }
+}

@@ -1100,26 +1100,27 @@ Si empezamos en la segunda quincena de diciembre de 2026, la Demo 1.0 estaría l
 
 **Repositorio y proyecto**
 - [x] (C) Repositorio local con `.gitignore` inicial, conectado a GitHub por SSH; primer envío con el plan
-- [ ] (C) Ampliar el `.gitignore` cuando exista el proyecto: fuera lo regenerable, lo descargable y los videos de captura
-- [ ] (C) Estructura de carpetas de la sección 17
-- [ ] (C) Proyecto Vite + TypeScript estricto + Three.js (`WebGPURenderer`) + Rapier + Svelte, con la versión de Three.js fijada
-- [ ] (C) Plugin de Vite "guardar": permite que el Taller escriba archivos en el proyecto
-- [ ] (C) Playwright configurado con Brave y Vitest, con una primera prueba de cada uno
-- [ ] (C) Comandos `npm run dev`, `npm test` y `npm run build`
-- [ ] (C) Comandos `npm run espacio` (informe de espacio en disco) y `npm run limpiar` (borra cachés e intermedios)
-- [ ] (C) Prueba de presupuestos: falla si se pasa algún límite de rendimiento, descarga o memoria (sección 18)
+- [x] (C) Ampliar el `.gitignore` cuando exista el proyecto: fuera lo regenerable, lo descargable y los videos de captura
+- [x] (C) Estructura de carpetas de la sección 17
+- [x] (C) Proyecto Vite + TypeScript estricto + Three.js (`WebGPURenderer`) + Rapier + Svelte, con la versión de Three.js fijada
+- [x] (C) Plugin de Vite "guardar": permite que el Taller escriba archivos en el proyecto
+- [x] (C) Playwright configurado con Brave y Vitest, con una primera prueba de cada uno
+- [x] (C) Comandos `npm run dev`, `npm test` y `npm run build`
+- [x] (C) Comandos `npm run espacio` (informe de espacio en disco) y `npm run limpiar` (borra cachés e intermedios)
+- [x] (C) Prueba de presupuestos: falla si se pasa algún límite de rendimiento, descarga o memoria (sección 18)
 
 **Escena de prueba**
-- [ ] (C) Esfera de acero pulido sobre un suelo, iluminada con un HDRI de Poly Haven, con tonemapping y exposición
-- [ ] (C) Panel de depuración: FPS, milisegundos de CPU y GPU, memoria, llamadas de dibujo y triángulos
-- [ ] (C) Cambio automático a WebGL2 cuando no hay WebGPU
-- [ ] (C) Medición automática con Playwright: 60 segundos de escena; FPS medio y del peor 1 % guardados en `docs/rendimiento.md`
+- [x] (C) Esfera de acero pulido sobre un suelo, iluminada con un HDRI de Poly Haven, con tonemapping y exposición
+- [x] (C) Panel de depuración: FPS, milisegundos de CPU y GPU, memoria, llamadas de dibujo y triángulos
+- [x] (C) Cambio automático a WebGL2 cuando no hay WebGPU
+- [x] (C) Medición automática con Playwright: 60 segundos de escena; FPS medio y del peor 1 % guardados en `docs/rendimiento.md`
 
 **Referencias**
 - [ ] (T) Juntar de 20 a 30 fotos de armaduras que te encanten en `art/referencias/` (museos del Apéndice C)
 - [ ] (C) Ordenarlas por época y pieza, y armar una hoja de referencias por armadura
 
 **Entregable:** la escena de prueba abierta en Brave, con el panel de depuración y un primer informe de FPS.
+**Estado (15 de diciembre de 2026):** hecho por Claude en una sesión. Brave: 60 FPS medios, 56 en el peor 1 %, GPU 4.9 ms (`docs/rendimiento.md`). `npm test` pasa. Falta: tu prueba en Safari (abrir `localhost:5173/?escena=prueba&stats` y mirar el panel), los Shields de Brave y las fotos de referencia.
 **Listo cuando:** la escena corre a 60 FPS en Brave y en Safari con WebGPU, `npm test` pasa y todo está subido a GitHub.
 **Lo que pruebas tú:** abrir la escena, mover la cámara y confirmar que se ve fluida.
 
@@ -1131,40 +1132,41 @@ Si empezamos en la segunda quincena de diciembre de 2026, la Demo 1.0 estaría l
 **Depende de:** F0.
 
 **Núcleo**
-- [ ] (C) Bucle de simulación a 60 pasos fijos por segundo, con el dibujo interpolado
-- [ ] (C) Sistema de comandos: el jugador, la IA y (en el futuro) la red producen las mismas órdenes
-- [ ] (C) Bus de eventos: golpe, parada, caída, etc.
-- [ ] (C) Entrada: teclado, mouse con Pointer Lock y control (Gamepad API); teclas reasignables desde un archivo de datos
-- [ ] (C) Armas, estamina y reglas en archivos de datos (JSON), no en el código
+- [x] (C) Bucle de simulación a 60 pasos fijos por segundo, con el dibujo interpolado
+- [x] (C) Sistema de comandos: el jugador, la IA y (en el futuro) la red producen las mismas órdenes
+- [x] (C) Bus de eventos: golpe, parada, caída, etc.
+- [x] (C) Entrada: teclado, mouse con Pointer Lock y control (Gamepad API); teclas reasignables desde un archivo de datos
+- [x] (C) Armas, estamina y reglas en archivos de datos (JSON), no en el código
 
 **Movimiento y cámara**
-- [ ] (C) Controlador de personaje de Rapier: caminar, correr, esquivar y chocar con las vallas
-- [ ] (C) Primera persona (cabeza estabilizada) y tercera persona (sobre el hombro, con cambio de hombro); se cambia al instante con `V`
-- [ ] (C) Fijar objetivo opcional
+- [x] (C) Controlador de personaje de Rapier: caminar, correr, esquivar y chocar con las vallas
+- [x] (C) Primera persona (cabeza estabilizada) y tercera persona (sobre el hombro, con cambio de hombro); se cambia al instante con `V`
+- [x] (C) Fijar objetivo opcional
 
 **Combate**
-- [ ] (C) Ataques en 4 direcciones más la estocada, con preparación, golpe y recuperación; encadenamiento
-- [ ] (C) Bloqueo, parada (con ventana de tiempo), finta y patada
-- [ ] (C) Estamina: gasto y recuperación
-- [ ] (C) Detección de impactos rastreando varios puntos de la hoja, con subpasos
-- [ ] (C) Daño por zonas con la matriz provisional de la sección 10.7
-- [ ] (C) Los 3 modos de asistencia: Asistido, Clásico y Maestro
-- [ ] (C) Pausa de impacto y pequeña sacudida de cámara
-- [ ] (C) Sonidos provisionales de golpe y bloqueo (sin sonido, el combate se lee peor)
-- [ ] (C) HUD provisional: vida, estamina e indicador de dirección
+- [x] (C) Ataques en 4 direcciones más la estocada, con preparación, golpe y recuperación; encadenamiento
+- [x] (C) Bloqueo, parada (con ventana de tiempo), finta y patada
+- [x] (C) Estamina: gasto y recuperación
+- [x] (C) Detección de impactos rastreando varios puntos de la hoja, con subpasos
+- [x] (C) Daño por zonas con la matriz provisional de la sección 10.7
+- [x] (C) Los 3 modos de asistencia: Asistido, Clásico y Maestro
+- [x] (C) Pausa de impacto y pequeña sacudida de cámara
+- [x] (C) Sonidos provisionales de golpe y bloqueo (sin sonido, el combate se lee peor)
+- [x] (C) HUD provisional: vida, estamina e indicador de dirección
 
 **IA, repeticiones y depuración**
-- [ ] (C) IA básica de duelo con percepción retrasada: reacciona a lo que ve, no a tus botones
-- [ ] (C) Grabar el combate (comandos + semilla) y reproducirlo idéntico
-- [ ] (C) Herramientas: hitboxes y trayectorias visibles, cámara lenta, cámara libre y panel de la IA
+- [x] (C) IA básica de duelo con percepción retrasada: reacciona a lo que ve, no a tus botones
+- [x] (C) Grabar el combate (comandos + semilla) y reproducirlo idéntico
+- [x] (C) Herramientas: hitboxes y trayectorias visibles, cámara lenta, cámara libre y panel de la IA
 
 **Pruebas**
-- [ ] (C) Vitest: daño, estamina, ventanas de parada y que las repeticiones salgan idénticas
-- [ ] (C) Playwright: un duelo completo de IA contra IA sin errores en la consola
+- [x] (C) Vitest: daño, estamina, ventanas de parada y que las repeticiones salgan idénticas
+- [x] (C) Playwright: un duelo completo de IA contra IA sin errores en la consola
 - [ ] (T) Sesiones cortas de juego, anotando lo que se siente mal
 - [ ] (C) Ajustar tiempos y valores según tus notas
 
 **Entregable:** un duelo jugable entre maniquíes, con repetición.
+**Estado (15 de diciembre de 2026):** todo lo de Claude está hecho, en la misma sesión que F0: 25 pruebas de Vitest (daño, estamina, paradas, repeticiones idénticas) y 4 de Playwright (incluido un duelo completo de IA contra IA). Duelo en gris: 60 FPS, 58 llamadas de dibujo. Falta lo tuyo: jugar 10 duelos y anotar lo que se sienta mal; con eso se ajustan los tiempos (`game/src/data/*.json`).
 **Listo cuando:** 10 duelos seguidos se sienten justos y legibles en las dos cámaras, y una repetición reproduce el combate exactamente.
 **Riesgo y plan B:** que se sienta "flotante" o confuso. Se alargan las preparaciones, se exagera la anticipación visual y se ajustan las ventanas de parada antes de pasar a F2.
 
@@ -1626,7 +1628,7 @@ Si empezamos en la segunda quincena de diciembre de 2026, la Demo 1.0 estaría l
 2. [x] Instalar las herramientas. Ya tienes Node.js, Git, Playwright, Brave y Safari, y tu llave SSH está conectada a GitHub (verificado el 15 de diciembre de 2026). Git LFS ya no hace falta.
 3. [x] Crear el repositorio en GitHub: https://github.com/Kaabiee/knight
 4. [ ] Desactivar los Shields de Brave para `localhost` (pospuesto: Claude te lo recuerda al terminar F0).
-5. [ ] Pedirle a Claude Code: "Empieza la fase F0".
+5. [x] Pedirle a Claude Code: "Empieza la fase F0".
 6. [ ] Juntar de 20 a 30 fotos de armaduras que te encanten (museos del Apéndice C) en `art/referencias/`.
 7. [ ] Elegir tu ambiente favorito de la arena (sugerencia: el atardecer); será la primera prueba de realismo.
 
