@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Diagnóstico de Shields · Liza de Acero</title>
+    <style>
+      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #15130f; color: #e8dfcc; display: grid; place-items: center; min-height: 100vh; }
+      main { max-width: 560px; padding: 32px; }
+      h1 { font-family: Georgia, serif; font-weight: normal; }
+      .ok { color: #7fd17f; } .mal { color: #ef8b7b; }
+      code { color: #d9b46a; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>¿Shields de Brave en localhost?</h1>
+      <p id="resultado">Midiendo…</p>
+      <p id="detalle" style="color:#a99c82;font-size:14px"></p>
+    </main>
+    <script type="module" src="./shields.ts"></script>
+  </body>
+</html>

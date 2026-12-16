@@ -1096,7 +1096,7 @@ Si empezamos en la segunda quincena de diciembre de 2026, la Demo 1.0 estaría l
 - [x] Llave SSH de tu Mac conectada a GitHub
 - [x] Repositorio en GitHub: https://github.com/Kaabiee/knight
 - [x] Git LFS: ya no hace falta (sección 18, "Espacio en disco")
-- [ ] (T) Desactivar los Shields de Brave para `localhost` (ver sección 4, "Navegadores"). Pospuesto: Claude te lo recuerda al terminar F0, antes de que abras el juego tú
+- [x] (T) Desactivar los Shields de Brave para `localhost` (ver sección 4, "Navegadores"). Hecho el 15 de diciembre de 2026; se comprueba en `localhost:5173/taller/shields.html`
 
 **Repositorio y proyecto**
 - [x] (C) Repositorio local con `.gitignore` inicial, conectado a GitHub por SSH; primer envío con el plan
@@ -1120,7 +1120,7 @@ Si empezamos en la segunda quincena de diciembre de 2026, la Demo 1.0 estaría l
 - [ ] (C) Ordenarlas por época y pieza, y armar una hoja de referencias por armadura
 
 **Entregable:** la escena de prueba abierta en Brave, con el panel de depuración y un primer informe de FPS.
-**Estado (15 de diciembre de 2026):** hecho por Claude en una sesión. Brave: 60 FPS medios, 56 en el peor 1 %, GPU 4.9 ms (`docs/rendimiento.md`). `npm test` pasa. Falta: tu prueba en Safari (abrir `localhost:5173/?escena=prueba&stats` y mirar el panel), los Shields de Brave y las fotos de referencia.
+**Estado (15 de diciembre de 2026):** hecho por Claude en una sesión. Brave: 60 FPS medios, 56 en el peor 1 %, GPU 4.9 ms (`docs/rendimiento.md`). `npm test` pasa. Falta: tu prueba en Safari (abrir `localhost:5173/?escena=prueba&stats` y mirar el panel) y las fotos de referencia.
 **Listo cuando:** la escena corre a 60 FPS en Brave y en Safari con WebGPU, `npm test` pasa y todo está subido a GitHub.
 **Lo que pruebas tú:** abrir la escena, mover la cámara y confirmar que se ve fluida.
 
@@ -1627,7 +1627,7 @@ Si empezamos en la segunda quincena de diciembre de 2026, la Demo 1.0 estaría l
 1. [ ] Leer este plan y anotar lo que quieras cambiar.
 2. [x] Instalar las herramientas. Ya tienes Node.js, Git, Playwright, Brave y Safari, y tu llave SSH está conectada a GitHub (verificado el 15 de diciembre de 2026). Git LFS ya no hace falta.
 3. [x] Crear el repositorio en GitHub: https://github.com/Kaabiee/knight
-4. [ ] Desactivar los Shields de Brave para `localhost` (pospuesto: Claude te lo recuerda al terminar F0).
+4. [x] Desactivar los Shields de Brave para `localhost`.
 5. [x] Pedirle a Claude Code: "Empieza la fase F0".
 6. [ ] Juntar de 20 a 30 fotos de armaduras que te encanten (museos del Apéndice C) en `art/referencias/`.
 7. [ ] Elegir tu ambiente favorito de la arena (sugerencia: el atardecer); será la primera prueba de realismo.
