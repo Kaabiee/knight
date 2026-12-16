@@ -2,24 +2,18 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 1v11M5 11h6M8 12v3%22 stroke=%22%23d6b26a%22 stroke-width=%221.6%22/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M3 13l7-7M9 3l4 4-2 2-4-4z%22 stroke=%22%23d6b26a%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3C/svg%3E" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>El Taller · Liza de Acero</title>
+    <link rel="stylesheet" href="/src/ui/base.css" />
     <style>
-      body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #15130f; color: #e8dfcc; display: grid; place-items: center; min-height: 100vh; }
-      main { max-width: 560px; padding: 32px; }
-      h1 { font-family: Georgia, serif; font-weight: normal; letter-spacing: .04em; }
-      code { color: #d9b46a; }
-      button { font: inherit; padding: 6px 14px; background: #2a251d; color: inherit; border: 1px solid #5a4d36; border-radius: 4px; cursor: pointer; }
-      #estado { margin-top: 12px; color: #a99c82; }
+      .lil-gui.root { --background-color: rgba(18, 16, 13, 0.92); --title-background-color: #2a241b; --number-color: #d6b26a; --string-color: #d6b26a; --focus-color: #4a4031; --width: 300px; top: 10px; left: 10px; right: auto; position: fixed; max-height: calc(100vh - 20px); overflow-y: auto; }
+      .panel-depuracion { top: 10px; right: 10px; }
     </style>
   </head>
   <body>
-    <main>
-      <h1>El Taller</h1>
-      <p>Aquí vivirán las herramientas de creación (F2 en adelante). Por ahora solo comprueba que el plugin <code>guardar</code> puede escribir en el proyecto.</p>
-      <button id="probar">Probar guardado</button>
-      <div id="estado"></div>
-    </main>
+    <canvas id="lienzo"></canvas>
+    <script type="module">window.__liza = { errores: [] };</script>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

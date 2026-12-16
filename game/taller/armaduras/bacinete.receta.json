@@ -1,0 +1,39 @@
+{
+  "forma": {
+    "semilla": 7,
+    "anchoCraneo": 0.108,
+    "largoCraneo": 0.13,
+    "altoCraneo": 0.172,
+    "punta": 0.42,
+    "puntaAtras": 0.035,
+    "nuca": -0.175,
+    "mejilla": -0.115,
+    "frente": 0.03,
+    "hocico": 0.135,
+    "alturaHocico": -0.045,
+    "abombado": 0.016,
+    "ranuraOjos": 0.03,
+    "respiraderos": 1,
+    "aperturaVisera": 0,
+    "remaches": 22,
+    "espesor": 0.0018,
+    "abolladuras": 7,
+    "profundidadAbolladuras": 0.0016,
+    "asimetria": 0.01,
+    "caidaMalla": 0.2,
+    "vueloMalla": 0.85,
+    "detalle": 1,
+    "retoques": []
+  },
+  "acero": {
+    "pulido": 0.45,
+    "martillado": 0.4,
+    "rayado": 0.55,
+    "desgaste": 0.45,
+    "suciedad": 0.35,
+    "oxido": 0.12,
+    "aceite": 0.3,
+    "humedad": 0,
+    "semilla": 1
+  }
+}

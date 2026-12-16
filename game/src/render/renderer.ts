@@ -13,10 +13,10 @@ export interface Lienzo {
  */
 export async function crearRenderer(canvas: HTMLCanvasElement): Promise<Lienzo> {
   const forzarWebGL = new URLSearchParams(location.search).has('webgl');
-  const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, forceWebGL: forzarWebGL, trackTimestamp: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGPURenderer({ canvas, antialias: false, forceWebGL: forzarWebGL, trackTimestamp: true, powerPreference: 'high-performance' });
   await renderer.init();
   const esWebGPU = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend === true;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, esWebGPU ? 2 : 1.5));
+  renderer.setPixelRatio(proporcionPixeles(esWebGPU ? 1080 : 900));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = 1.0;
@@ -24,6 +24,14 @@ export async function crearRenderer(canvas: HTMLCanvasElement): Promise<Lienzo> 
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const gpuTiempos = !!(renderer.backend as { trackTimestamp?: boolean }).trackTimestamp;
   return { renderer, backend: esWebGPU ? 'WebGPU' : 'WebGL2', gpuTiempos };
+}
+
+/**
+ * Resolución interna fija por altura (sección 18: 1080p en Alta, 900p en Media) en vez de la
+ * densidad de la pantalla: en una pantalla Retina se dibujaría al doble sin necesidad.
+ */
+export function proporcionPixeles(alturaObjetivo: number): number {
+  return Math.min(window.devicePixelRatio, Math.max(1, alturaObjetivo / window.innerHeight));
 }
 
 export async function cargarEntorno(renderer: THREE.WebGPURenderer, escena: THREE.Scene, url: string, fondo = true): Promise<THREE.Texture> {

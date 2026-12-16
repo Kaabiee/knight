@@ -2,6 +2,8 @@ import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { ajustarAlTamano, cargarEntorno, crearRenderer } from './renderer.ts';
 import { PanelDepuracion } from './panel-depuracion.ts';
+import { PipelineRender, calidadInicial } from './pipeline.ts';
+import { METALES, asegurarAtributosHorneado, crearMaterialCuero, crearMaterialMalla, crearMaterialMetal, crearMaterialTela } from './materiales.ts';
 
 /**
  * Escena de prueba de F0: una esfera de acero pulido sobre un suelo, iluminada con un HDRI de Poly Haven.
@@ -25,13 +27,33 @@ export async function iniciarEscenaPrueba(canvas: HTMLCanvasElement): Promise<vo
   escena.add(esfera);
 
   // Dos esferas de referencia: acero cepillado y hierro ennegrecido.
-  const cepillado = new THREE.Mesh(new THREE.SphereGeometry(0.28, 96, 48), new THREE.MeshPhysicalMaterial({ color: 0xc9c4ba, metalness: 1, roughness: 0.32 }));
+  const cepillado: THREE.Mesh<THREE.BufferGeometry, THREE.Material> = new THREE.Mesh(new THREE.SphereGeometry(0.28, 96, 48), new THREE.MeshPhysicalMaterial({ color: 0xc9c4ba, metalness: 1, roughness: 0.32 }));
   cepillado.position.set(-1.1, 0.28, 0.4);
   cepillado.castShadow = true;
-  const negro = new THREE.Mesh(new THREE.SphereGeometry(0.28, 96, 48), new THREE.MeshPhysicalMaterial({ color: 0x3a3632, metalness: 0.9, roughness: 0.55 }));
+  const negro: THREE.Mesh<THREE.BufferGeometry, THREE.Material> = new THREE.Mesh(new THREE.SphereGeometry(0.28, 96, 48), new THREE.MeshPhysicalMaterial({ color: 0x3a3632, metalness: 0.9, roughness: 0.55 }));
   negro.position.set(1.05, 0.28, -0.5);
   negro.castShadow = true;
   escena.add(cepillado, negro);
+  // Muestrario del material maestro de armadura (F2).
+  const muestras: [string, THREE.Material][] = [
+    ['acero', crearMaterialMetal(METALES.acero).material],
+    ['acero negro', crearMaterialMetal(METALES.aceroNegro).material],
+    ['latón', crearMaterialMetal(METALES.laton, true).material],
+    ['cuero', crearMaterialCuero({ color: new THREE.Color(0.07, 0.03, 0.012), desgaste: 0.6, semilla: 1 })],
+    ['gambesón', crearMaterialTela({ color: new THREE.Color(0.3, 0.23, 0.14), acolchado: 0.6, escalaTrama: 900 })],
+    ['malla', crearMaterialMalla({ color: new THREE.Color(0.6, 0.6, 0.62), tamAnillo: 0.009, suciedad: 0.3 })],
+  ];
+  cepillado.material = muestras[0]![1];
+  negro.material = muestras[1]![1];
+  asegurarAtributosHorneado(cepillado.geometry);
+  asegurarAtributosHorneado(negro.geometry);
+  muestras.slice(2).forEach(([, mat], i) => {
+    const g = asegurarAtributosHorneado(new THREE.SphereGeometry(0.22, 96, 48));
+    const m = new THREE.Mesh(g, mat);
+    m.position.set(-1.5 + i * 1.0, 0.22, 1.5);
+    m.castShadow = m.receiveShadow = true;
+    escena.add(m);
+  });
 
   const suelo = new THREE.Mesh(new THREE.CircleGeometry(12, 96), new THREE.MeshStandardMaterial({ color: 0x8a7b66, roughness: 0.92, metalness: 0 }));
   suelo.rotation.x = -Math.PI / 2;
@@ -63,10 +85,13 @@ export async function iniciarEscenaPrueba(canvas: HTMLCanvasElement): Promise<vo
   controles.autoRotate = autoGiro;
   controles.autoRotateSpeed = 1.5;
 
+  const pipeline = new PipelineRender(renderer, escena, camara, calidadInicial(backend));
+  panel.ponerExtra('Calidad', pipeline.calidad);
+  liza.pipeline = pipeline;
   renderer.setAnimationLoop(() => {
     panel.inicio();
     controles.update();
-    renderer.render(escena, camara);
+    pipeline.render();
     panel.fin();
   });
   liza.listo = true;

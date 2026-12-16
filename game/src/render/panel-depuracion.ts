@@ -24,6 +24,7 @@ export class PanelDepuracion {
   private desde = performance.now();
   private inicioCuadro = 0;
   private resolviendo = false;
+  private cuadrosDesdeGpu = 0;
   private extras = new Map<string, string>();
   /** Duraciones de cada cuadro (ms), para el informe de rendimiento. */
   readonly tiemposCuadro: number[] = [];
@@ -62,10 +63,14 @@ export class PanelDepuracion {
     const info = this.renderer.info.render as { drawCalls?: number; calls?: number; triangles: number };
     this.stats.llamadas = info.drawCalls ?? 0;
     this.stats.triangulos = info.triangles;
+    this.cuadrosDesdeGpu++;
     if (this.gpuTiempos && !this.resolviendo && this.cuadros % 10 === 0) {
       this.resolviendo = true;
+      // Three suma todas las consultas desde la última lectura: se divide por los cuadros que abarcan.
+      const n = this.cuadrosDesdeGpu;
+      this.cuadrosDesdeGpu = 0;
       this.renderer.resolveTimestampsAsync('render').then((ms) => {
-        if (typeof ms === 'number' && ms > 0) this.stats.gpuMs = ms;
+        if (typeof ms === 'number' && ms > 0) this.stats.gpuMs = ms / Math.max(1, n);
         this.resolviendo = false;
       }).catch(() => (this.resolviendo = false));
     }

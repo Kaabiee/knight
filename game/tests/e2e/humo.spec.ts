@@ -27,7 +27,7 @@ test('el menú responde y arranca un duelo', async ({ page }) => {
   await page.goto('/');
   await esperarListo(page);
   await page.locator('[data-accion="duelo"]').click();
-  await page.waitForTimeout(800);
+  await page.waitForFunction(() => ((window as unknown as { __liza: { estado: () => { tick: number } } }).__liza.estado()?.tick ?? 0) > 10, null, { timeout: 15_000 });
   const e = await estado(page);
   expect(e?.modo).toBe('duelo');
   expect(e?.pantalla).toBe('juego');
@@ -49,5 +49,29 @@ test('un duelo completo de IA contra IA, sin errores en la consola', async ({ pa
   await page.locator('[data-accion="repeticion"]').click();
   await page.waitForTimeout(1000);
   expect((await estado(page))?.modo).toBe('repeticion');
+  expect(errores).toEqual([]);
+});
+
+test('el rincón de la arena (F2) carga el bacinete del Taller sin errores', async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.goto('/?escena=rincon&stats&sinpanel');
+  await esperarListo(page);
+  await page.waitForTimeout(4000);
+  const stats = await page.evaluate(() => (window as unknown as { __liza: { stats: { llamadas: number; triangulos: number } } }).__liza.stats);
+  expect(stats.llamadas).toBeGreaterThan(10);
+  expect(stats.triangulos).toBeGreaterThan(100_000);
+  expect(errores).toEqual([]);
+});
+
+test('el Taller genera, hornea y exporta el bacinete', async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.goto('/taller/');
+  await esperarListo(page);
+  const r = await page.evaluate(async () => {
+    const l = (window as unknown as { __liza: { construir: (h: boolean) => void; acciones: { exportar: () => Promise<{ bytes: number }> } } }).__liza;
+    l.construir(true);
+    return l.acciones.exportar();
+  });
+  expect(r.bytes).toBeGreaterThan(100_000);
   expect(errores).toEqual([]);
 });

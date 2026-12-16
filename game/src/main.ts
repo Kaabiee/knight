@@ -7,6 +7,11 @@ const params = new URLSearchParams(location.search);
 (window as unknown as { __liza: Record<string, unknown> }).__liza = { errores: [] as string[] };
 
 async function arrancar(): Promise<void> {
+  if (params.get('escena') === 'rincon') {
+    const { iniciarEscenaRincon } = await import('./render/escena-rincon.ts');
+    await iniciarEscenaRincon(canvas);
+    return;
+  }
   if (params.get('escena') === 'prueba') {
     const { iniciarEscenaPrueba } = await import('./render/escena-prueba.ts');
     await iniciarEscenaPrueba(canvas);

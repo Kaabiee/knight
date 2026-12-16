@@ -5,7 +5,11 @@ import { dirname, join, resolve } from 'node:path';
 
 const RAIZ = resolve(import.meta.dirname, '..');
 const UA = { 'User-Agent': 'liza-de-acero-assets/0.1' };
-const HDRIS = [{ id: 'kloppenheim_06_puresky', res: '2k', destino: 'game/public/assets/hdri/kloppenheim_06_puresky_2k.hdr' }];
+const HDRIS = [
+  { id: 'kloppenheim_06_puresky', res: '2k', destino: 'game/public/assets/hdri/kloppenheim_06_puresky_2k.hdr' },
+  { id: 'studio_small_09', res: '1k', destino: 'game/public/assets/hdri/studio_small_09_1k.hdr' },
+  { id: 'venice_sunset', res: '1k', destino: 'game/public/assets/hdri/venice_sunset_1k.hdr' },
+];
 
 for (const h of HDRIS) {
   const destino = join(RAIZ, h.destino);
