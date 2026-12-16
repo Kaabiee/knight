@@ -38,14 +38,16 @@ export class Camaras {
     this.libre.pos.y += subir * v;
   }
 
-  actualizar(dt: number, pos: Vec3, yaw: number, pitch: number, objetivo?: Vec3): void {
+  actualizar(dt: number, pos: Vec3, yaw: number, pitch: number, objetivo?: Vec3, ojos?: Vec3): void {
     const c = this.camara;
     this.suaveHombro += (this.hombro - this.suaveHombro) * (1 - Math.exp(-dt * 10));
     if (this.modo === 'primera') {
       c.fov = this.fovPrimera;
       // Cabeza estabilizada: sin balanceo, siguiendo la posición interpolada.
       const f = { x: -Math.sin(yaw), z: -Math.cos(yaw) };
-      c.position.set(pos.x + f.x * 0.12, 1.64, pos.z + f.z * 0.12);
+      // Ojos del esqueleto animado (estabilizados en altura) o, si no hay, una altura fija.
+      if (ojos) c.position.set(ojos.x, 1.62 + (ojos.y - 1.62) * 0.35, ojos.z);
+      else c.position.set(pos.x + f.x * 0.12, 1.64, pos.z + f.z * 0.12);
       c.rotation.set(pitch, yaw, 0, 'YXZ');
     } else if (this.modo === 'tercera') {
       c.fov = this.fovTercera;

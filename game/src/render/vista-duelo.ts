@@ -2,8 +2,12 @@ import * as THREE from 'three/webgpu';
 import type { Vec3 } from '../core/eventos.ts';
 import { difAngulo, lerp, lerpV, localAMundo } from '../core/matematica.ts';
 import { zonasMundo, type Luchador } from '../combat/luchador.ts';
-import { HOMBRO } from '../combat/poses.ts';
 import { LIZA, type Duelo } from '../modes/duelo.ts';
+import { Caballero, atuendoDeArmadura } from '../characters/caballero.ts';
+import { Animador } from '../animation/animador.ts';
+import type { MaterialesArmadura } from '../characters/materiales-armadura.ts';
+import type { PiezaCargada } from '../characters/cargar-armadura.ts';
+import { asegurarAtributosHorneado, crearMaterialArena } from './materiales.ts';
 
 const ARRIBA = new THREE.Vector3(0, 1, 0);
 const tmpA = new THREE.Vector3();
@@ -15,7 +19,7 @@ function aV(v: Vec3, out = new THREE.Vector3()): THREE.Vector3 {
 }
 
 /** Coloca un cilindro de altura 1 (eje Y) entre dos puntos. */
-function entre(m: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3, grosor = 1): void {
+function _entre(m: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3, grosor = 1): void {
   tmpA.subVectors(b, a);
   const largo = tmpA.length();
   m.position.copy(a).addScaledVector(tmpA, 0.5);
@@ -24,17 +28,14 @@ function entre(m: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3, grosor = 1
 }
 
 interface Maniqui {
-  grupo: THREE.Group;
-  cuerpo: THREE.Group;
-  cabeza: THREE.Mesh;
-  piernaDer: THREE.Group;
-  brazos: [THREE.Mesh, THREE.Mesh];
+  caballero: Caballero;
+  animador: Animador;
   espada: THREE.Group;
-  materialTabardo: THREE.MeshStandardMaterial;
-  colorBase: THREE.Color;
   destello: number;
   caida: number;
 }
+
+export interface RecursosVista { mats: MaterialesArmadura; bacinete: PiezaCargada | null }
 
 /**
  * Dibujo del duelo en gris: maniquíes, espadas y la liza. Lee la simulación y la interpola
@@ -51,10 +52,10 @@ export class VistaDuelo {
   verDepuracion = false;
   ocultarCabezaDe = -1;
 
-  constructor(escena: THREE.Scene, private duelo: Duelo) {
+  constructor(escena: THREE.Scene, private duelo: Duelo, private readonly recursos: RecursosVista) {
     escena.add(this.grupo);
     this.construirLiza();
-    this.maniquis = duelo.luchadores.map((l, i) => this.construirManiqui(l, i === 0 ? 0x2f5f9e : 0x9e2f2f));
+    this.maniquis = duelo.luchadores.map((l, i) => this.construirManiqui(l, i === 0 ? 0x24457a : 0x7a2424));
     this.construirDepuracion();
     escena.add(this.depuracion);
     this.depuracion.visible = false;
@@ -62,7 +63,12 @@ export class VistaDuelo {
 
   cambiarDuelo(d: Duelo): void {
     this.duelo = d;
-    for (const m of this.maniquis) m.caida = 0;
+    // Se rehacen los caballeros: la armadura puede haber cambiado en el menú.
+    for (const m of this.maniquis) {
+      this.grupo.remove(m.caballero.grupo, m.espada);
+      m.caballero.malla.geometry.dispose();
+    }
+    this.maniquis = d.luchadores.map((l, i) => this.construirManiqui(l, i === 0 ? 0x24457a : 0x7a2424));
   }
 
   private construirLiza(): void {
@@ -71,8 +77,9 @@ export class VistaDuelo {
     arena.receiveShadow = true;
     this.grupo.add(arena);
     // Arena más clara dentro de la liza para leer bien los límites.
-    const interior = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshStandardMaterial({ color: 0xb3a283, roughness: 0.97 }));
-    interior.scale.set(LIZA.semiEjeX, LIZA.semiEjeZ, 1);
+    const geoInterior = new THREE.CircleGeometry(1, 96);
+    geoInterior.scale(LIZA.semiEjeX, LIZA.semiEjeZ, 1);
+    const interior = new THREE.Mesh(asegurarAtributosHorneado(geoInterior), crearMaterialArena(new THREE.Color(0.5, 0.4, 0.28)));
     interior.rotation.x = -Math.PI / 2;
     interior.position.y = 0.005;
     interior.receiveShadow = true;
@@ -103,68 +110,53 @@ export class VistaDuelo {
   }
 
   private construirManiqui(l: Luchador, color: number): Maniqui {
-    const gris = new THREE.MeshStandardMaterial({ color: 0x8d9096, roughness: 0.55, metalness: 0.35 });
-    const oscuro = new THREE.MeshStandardMaterial({ color: 0x3b3d42, roughness: 0.7, metalness: 0.2 });
-    const tabardo = new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
-    const grupo = new THREE.Group();
-    grupo.rotation.order = 'YXZ';
-    const cuerpo = new THREE.Group();
-    grupo.add(cuerpo);
+    const caballero = new Caballero({
+      atuendo: atuendoDeArmadura(this.duelo.config.luchadores[l.id]!.armadura),
+      colorEquipo: new THREE.Color(color),
+      mats: this.recursos.mats,
+      bacinete: this.recursos.bacinete,
+    });
+    this.grupo.add(caballero.grupo);
+    const oscuro = new THREE.MeshStandardMaterial({ color: 0x2b2420, roughness: 0.7, metalness: 0.2 });
     const sombra = (o: THREE.Mesh) => ((o.castShadow = true), (o.receiveShadow = true), o);
-
-    const torso = sombra(new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.42, 6, 16), gris));
-    torso.position.y = 1.16;
-    torso.scale.set(1.08, 1, 0.78);
-    const tab = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.26, 0.62, 16, 1, true), tabardo));
-    tab.position.y = 1.0;
-    tab.scale.z = 0.8;
-    (tabardo as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
-    const pelvis = sombra(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.2), oscuro));
-    pelvis.position.y = 0.88;
-    const cabeza = sombra(new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.06, 6, 16), gris));
-    cabeza.position.y = 1.69;
-    const visera = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.018, 0.04), oscuro);
-    visera.position.set(0, 0.02, -0.105);
-    cabeza.add(visera);
-    const hombros = sombra(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.2), gris));
-    hombros.position.y = 1.4;
-    cuerpo.add(torso, tab, pelvis, cabeza, hombros);
-
-    const pierna = () => {
-      const g = new THREE.Group();
-      const muslo = sombra(new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.68, 4, 10), oscuro));
-      muslo.position.y = -0.42;
-      g.add(muslo);
-      g.position.y = 0.86;
-      return g;
-    };
-    const izq = pierna();
-    izq.position.x = -0.11;
-    const der = pierna();
-    der.position.x = 0.11;
-    cuerpo.add(izq, der);
-
-    const geoBrazo = new THREE.CylinderGeometry(0.055, 0.045, 1, 10);
-    geoBrazo.translate(0, 0, 0);
-    const brazos: [THREE.Mesh, THREE.Mesh] = [sombra(new THREE.Mesh(geoBrazo, gris)), sombra(new THREE.Mesh(geoBrazo, gris))];
-    this.grupo.add(...brazos);
-
     // Espada: la hoja va a lo largo de +Y desde el mango.
     const espada = new THREE.Group();
-    const acero = new THREE.MeshStandardMaterial({ color: 0xd9dce2, roughness: 0.25, metalness: 1 });
+    const acero = this.recursos.mats.obtener('acero');
     const L = l.arma.largoHoja;
-    const hoja = sombra(new THREE.Mesh(new THREE.BoxGeometry(0.045, L, 0.008), acero));
+    const geoHoja = new THREE.CylinderGeometry(0.004, 0.022, L, 4, 1);
+    geoHoja.scale(1, 1, 0.22);
+    geoHoja.rotateY(Math.PI / 4);
+    const hoja = sombra(new THREE.Mesh(asegurarAtributosHorneado(geoHoja), acero));
     hoja.position.y = 0.06 + L / 2;
-    const cruz = sombra(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.025, 0.025), oscuro));
+    const cruz = sombra(new THREE.Mesh(asegurarAtributosHorneado(new THREE.BoxGeometry(0.24, 0.018, 0.02)), acero));
     cruz.position.y = 0.05;
-    const empunadura = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, l.arma.largoMango, 8), oscuro));
+    const empunadura = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, l.arma.largoMango, 8), oscuro));
     empunadura.position.y = 0.05 - l.arma.largoMango / 2;
-    const pomo = sombra(new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), oscuro));
+    const pomo = sombra(new THREE.Mesh(asegurarAtributosHorneado(new THREE.SphereGeometry(0.028, 12, 8)), acero));
     pomo.position.y = 0.05 - l.arma.largoMango;
     espada.add(hoja, cruz, empunadura, pomo);
-    this.grupo.add(espada, grupo);
+    this.grupo.add(espada);
+    return { caballero, animador: new Animador(caballero), espada, destello: 0, caida: 0 };
+  }
 
-    return { grupo, cuerpo, cabeza, piernaDer: der, brazos, espada, materialTabardo: tabardo, colorBase: new THREE.Color(color), destello: 0, caida: 0 };
+  /** Empujón visual al recibir un golpe, desde la posición del atacante. */
+  reaccionar(id: number, desde: Vec3, fuerte: boolean): void {
+    const m = this.maniquis[id], l = this.duelo.luchadores[id];
+    if (!m || !l) return;
+    const dx = l.pos.x - desde.x, dz = l.pos.z - desde.z;
+    const n = Math.hypot(dx, dz) || 1;
+    // Al marco del luchador: x derecha, z adelante.
+    const x = (dx * Math.cos(l.yaw) - dz * Math.sin(l.yaw)) / n;
+    const z = (-dx * Math.sin(l.yaw) - dz * Math.cos(l.yaw)) / n;
+    m.animador.golpear({ x, z }, fuerte ? 1 : 0.5);
+  }
+
+  /** Posición de los ojos del luchador (para la cámara en primera persona). */
+  ojos(id: number): Vec3 {
+    const m = this.maniquis[id]!;
+    const p = m.caballero.huesos.cabeza.getWorldPosition(new THREE.Vector3());
+    const yaw = this.duelo.luchadores[id]!.yaw;
+    return { x: p.x - Math.sin(yaw) * 0.09, y: p.y + 0.07, z: p.z - Math.cos(yaw) * 0.09 };
   }
 
   private construirDepuracion(): void {
@@ -211,57 +203,37 @@ export class VistaDuelo {
   private actualizarManiqui(l: Luchador, m: Maniqui, alfa: number, dt: number, i: number): void {
     const pos = lerpV(l.prevPos, l.pos, alfa);
     const yaw = l.prevYaw + difAngulo(l.prevYaw, l.yaw) * alfa;
-    m.grupo.position.set(pos.x, 0, pos.z);
-    m.grupo.rotation.y = yaw;
-    m.cabeza.visible = this.ocultarCabezaDe !== i;
+    m.caida = lerp(m.caida, l.estado === 'caido' ? 1 : 0, 1 - Math.exp(-dt * 4));
 
-    // Postura según el estado: inclinarse al tambalearse, caer al perder.
-    const objetivoCaida = l.estado === 'caido' ? 1 : 0;
-    m.caida = lerp(m.caida, objetivoCaida, 1 - Math.exp(-dt * 4));
-    let inclinacion = 0;
-    if (l.estado === 'tambaleo' || l.estado === 'aturdido') inclinacion = -0.18 * Math.sin(Math.min(1, l.t / 12) * Math.PI);
-    if (l.estado === 'golpe' || l.estado === 'preparacion') inclinacion = l.estado === 'golpe' ? 0.12 : -0.05;
-    m.cuerpo.rotation.x = lerp(m.cuerpo.rotation.x, inclinacion, 1 - Math.exp(-dt * 14));
-    m.grupo.rotation.x = m.caida * (Math.PI / 2 - 0.1);
-    m.grupo.position.y = m.caida * 0.2;
-
-    // Patada: la pierna derecha se extiende hacia delante.
-    const ext = this.duelo.extensionPatadaRender(l);
-    m.piernaDer.rotation.x = lerp(m.piernaDer.rotation.x, ext * 1.35, 1 - Math.exp(-dt * 30));
-
-    // Espada en coordenadas del mundo, interpolada.
+    // Espada en el mundo, interpolada; al caer se suelta al suelo.
     const mango = lerpV(l.hojaPrev.mango, l.hoja.mango, alfa);
     const punta = lerpV(l.hojaPrev.punta, l.hoja.punta, alfa);
     if (m.caida > 0.01) {
-      // Al caer, el arma cae con el cuerpo (simplificado: se suelta al suelo).
       const suelo = localAMundo(pos, yaw, { x: 0.5, y: 0.02, z: 0.4 });
       const sueloPunta = localAMundo(pos, yaw, { x: 0.6, y: 0.02, z: 1.4 });
-      mango.x = lerp(mango.x, suelo.x, m.caida); mango.y = lerp(mango.y, suelo.y, m.caida); mango.z = lerp(mango.z, suelo.z, m.caida);
-      punta.x = lerp(punta.x, sueloPunta.x, m.caida); punta.y = lerp(punta.y, sueloPunta.y, m.caida); punta.z = lerp(punta.z, sueloPunta.z, m.caida);
+      const k = Math.min(1, m.caida * 1.4);
+      mango.x = lerp(mango.x, suelo.x, k); mango.y = lerp(mango.y, suelo.y, k); mango.z = lerp(mango.z, suelo.z, k);
+      punta.x = lerp(punta.x, sueloPunta.x, k); punta.y = lerp(punta.y, sueloPunta.y, k); punta.z = lerp(punta.z, sueloPunta.z, k);
     }
     aV(mango, tmpA);
     aV(punta, tmpB);
     const dir = tmpB.clone().sub(tmpA).normalize();
-    // La cruz está 0.06 por delante del mango.
     m.espada.position.copy(tmpA).addScaledVector(dir, -0.06);
     m.espada.quaternion.copy(tmpQ.setFromUnitVectors(ARRIBA, dir));
 
-    // Brazos: de cada hombro al mango (los dos sujetan la espada larga).
-    const manoA = tmpA.clone().addScaledVector(dir, -0.04);
-    const manoB = tmpA.clone().addScaledVector(dir, -0.15);
-    const hombroD = aV(localAMundo(pos, yaw, { x: 0.22, y: HOMBRO.y - 0.02, z: 0 }));
-    const hombroI = aV(localAMundo(pos, yaw, { x: -0.22, y: HOMBRO.y - 0.02, z: 0 }));
-    if (m.caida > 0.01) {
-      m.brazos[0].visible = m.brazos[1].visible = m.caida < 0.3;
-    } else {
-      m.brazos[0].visible = m.brazos[1].visible = true;
-    }
-    entre(m.brazos[0], hombroD, manoA);
-    entre(m.brazos[1], hombroI, manoB);
+    // Velocidad en el marco del luchador, para la locomoción.
+    const vx = (l.pos.x - l.prevPos.x) * 60, vz = (l.pos.z - l.prevPos.z) * 60;
+    const velLocal = { x: vx * Math.cos(yaw) - vz * Math.sin(yaw), z: -vx * Math.sin(yaw) - vz * Math.cos(yaw) };
+    const rival = this.duelo.luchadores[1 - i]!;
+    const rp = lerpV(rival.prevPos, rival.pos, alfa);
+    m.animador.actualizar({
+      pos: new THREE.Vector3(pos.x, 0, pos.z), yaw, velLocal, estado: l.estado, t: l.t,
+      cruz: tmpA.clone(), punta: tmpB.clone(), patada: this.duelo.extensionPatadaRender(l),
+      mirar: new THREE.Vector3(rp.x, 1.66, rp.z), caida: m.caida, primeraPersona: this.ocultarCabezaDe === i,
+    }, dt);
 
-    // Destello al recibir un golpe.
     m.destello = Math.max(0, m.destello - dt * 6);
-    m.materialTabardo.emissive.setRGB(m.destello, m.destello * 0.9, m.destello * 0.8);
+    m.caballero.destellar(m.destello);
   }
 
   private actualizarDepuracion(alfa: number): void {

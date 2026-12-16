@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import {
   attribute, positionLocal, positionView, normalView, uniform, vec2, vec3, float, mix, clamp, smoothstep, abs, sign,
-  cross, dot, normalize, mx_noise_float, mx_worley_noise_float, mx_fractal_noise_float, max, pow, oneMinus, color, uv, step,
+  cross, dot, normalize, select, length, mx_noise_float, mx_worley_noise_float, mx_fractal_noise_float, max, pow, oneMinus, color, uv, step,
 } from 'three/tsl';
 
 // Los tipos de TSL son muy estrictos con las conversiones entre float y vec3; aquí basta un nodo cualquiera.
@@ -32,7 +32,10 @@ export function normalDesdeAltura(altura: NodoF, escala: NodoF | number): Nodo3 
   const dhdx = altura.dFdx().mul(e);
   const dhdy = altura.dFdy().mul(e);
   const grad = sign(det).mul(r1.mul(dhdx).add(r2.mul(dhdy)));
-  return normalize(abs(det).mul(n).sub(grad));
+  const v = abs(det).mul(n).sub(grad);
+  // En triángulos degenerados (vértices de conos, aristas muy finas) el resultado es casi cero:
+  // se usa la normal sin relieve para no producir NaN (el bloom los convertiría en destellos).
+  return select(length(v).greaterThan(1e-12), normalize(v), n);
 }
 
 export interface ParamsMetal {
@@ -154,9 +157,9 @@ export function crearMaterialTela(p: ParamsTela): THREE.MeshPhysicalNodeMaterial
   m.colorNode = color(p.color).mul(float(0.85).add(costura.mul(0.15)).add(variacion)).mul(mix(float(0.6), float(1), ocl));
   m.roughness = 0.85;
   m.metalness = 0;
-  m.sheen = 1;
-  m.sheenRoughness = 0.5;
-  m.sheenColor = p.color.clone().lerp(new THREE.Color(1, 1, 1), 0.3);
+  m.sheen = 0.45;
+  m.sheenRoughness = 0.6;
+  m.sheenColor = p.color.clone();
   return m;
 }
 

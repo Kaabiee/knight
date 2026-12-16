@@ -9,6 +9,9 @@ import type { EventoJuego } from '../core/eventos.ts';
 import { difAngulo, yawHacia } from '../core/matematica.ts';
 import { ASISTENCIA, PERFILES_IA } from '../combat/datos.ts';
 import { cargarEntorno, crearRenderer } from '../render/renderer.ts';
+import { PipelineRender, calidadInicial } from '../render/pipeline.ts';
+import { MaterialesArmadura } from '../characters/materiales-armadura.ts';
+import { cargarArmadura, type PiezaCargada } from '../characters/cargar-armadura.ts';
 import { PanelDepuracion } from '../render/panel-depuracion.ts';
 import { VistaDuelo } from '../render/vista-duelo.ts';
 import { Grabador, Reproductor, type Grabacion } from '../replay/grabacion.ts';
@@ -23,6 +26,9 @@ const NOMBRES_IA = ['Sir Aldric de Varcastro', 'Dama Ysolde', 'Sir Brannoc el Gr
  */
 export class Partida {
   private renderer!: THREE.WebGPURenderer;
+  private pipeline!: PipelineRender;
+  private mats!: MaterialesArmadura;
+  private bacinete: PiezaCargada | null = null;
   private escena = new THREE.Scene();
   private camaras!: Camaras;
   private entrada!: Entrada;
@@ -57,7 +63,13 @@ export class Partida {
     this.panel = new PanelDepuracion(this.renderer, lienzo.backend, lienzo.gpuTiempos);
     if (!params.has('stats')) this.panel.alternar();
 
-    await Promise.all([iniciarFisica(), cargarEntorno(this.renderer, this.escena, '/assets/hdri/kloppenheim_06_puresky_2k.hdr')]);
+    this.mats = new MaterialesArmadura();
+    const [, , bacinete] = await Promise.all([
+      iniciarFisica(),
+      cargarEntorno(this.renderer, this.escena, '/assets/hdri/kloppenheim_06_puresky_2k.hdr'),
+      cargarArmadura('/assets/armaduras/bacinete.glb', this.mats).catch(() => null),
+    ]);
+    this.bacinete = bacinete;
     this.renderer.toneMappingExposure = 0.85;
     const sol = new THREE.DirectionalLight(0xfff0d8, 2.4);
     sol.position.set(-9, 14, 6);
@@ -68,6 +80,9 @@ export class Partida {
     sol.shadow.normalBias = 0.03;
     this.escena.add(sol);
 
+    this.pipeline = new PipelineRender(this.renderer, this.escena, this.camaras.camara, calidadInicial(lienzo.backend));
+    this.pipeline.ajustes.vineta.value = 0.22;
+    this.panel.ponerExtra('Calidad', this.pipeline.calidad);
     this.velocidad = Number(params.get('velocidad') ?? 1) || 1;
     this.bucle = new BucleFijo(60, () => this.paso(), (alfa, dt) => this.dibujar(alfa, dt));
     this.configurarTeclas();
@@ -246,7 +261,7 @@ export class Partida {
     this.duelo?.liberar();
     this.duelo = d;
     ui.modo = modo;
-    if (!this.vista) this.vista = new VistaDuelo(this.escena, d);
+    if (!this.vista) this.vista = new VistaDuelo(this.escena, d, { mats: this.mats, bacinete: this.bacinete });
     else this.vista.cambiarDuelo(d);
     this.vista.verDepuracion = ui.depuracion.hitboxes;
     this.fijado = ASISTENCIA[ui.opciones.asistencia].fijarAuto;
@@ -271,6 +286,7 @@ export class Partida {
       case 'golpe':
         s.golpe(e.material, e.fuerte, e.punto);
         v.destellar(e.defensor);
+        v.reaccionar(e.defensor, this.duelo!.luchadores[e.atacante]!.pos, e.fuerte);
         if (e.defensor === jugador || e.atacante === jugador) this.camaras.sacudir(e.fuerte ? 0.7 : 0.3);
         if (e.defensor === jugador) this.entrada.vibrar(e.fuerte ? 0.9 : 0.5, 120);
         break;
@@ -392,12 +408,12 @@ export class Partida {
         this.camaras.moverLibre(dt, eje, subir, this.entrada.yaw, this.entrada.pitch, this.entrada.mantenida('correr'));
       }
       v.ocultarCabezaDe = this.camaras.modo === 'primera' ? 0 : -1;
-      this.camaras.actualizar(dt, pos, yaw, pitch, objetivoPos);
+      this.camaras.actualizar(dt, pos, yaw, pitch, objetivoPos, this.camaras.modo === 'primera' ? v.ojos(0) : undefined);
       const cam = this.camaras.camara;
       this.sonidos.oyente({ x: cam.position.x, y: cam.position.y, z: cam.position.z }, cam.rotation.y);
       this.actualizarHud(d);
     }
-    this.renderer.render(this.escena, this.camaras.camara);
+    this.pipeline.render(dt);
     this.panel.fin();
   }
 
