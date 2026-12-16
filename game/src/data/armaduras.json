@@ -1,5 +1,5 @@
 {
-  "_nota": "Armaduras provisionales del prototipo en gris. Cada zona lista sus capas de fuera hacia dentro. Peso en kg (afecta a la estamina).",
+  "_nota": "Armaduras del maniquí y del simulador. Cada zona lista sus capas de fuera hacia dentro. huecos: puntos débiles de las placas (rendija, axila, ingle, corva). Peso en kg (afecta a la estamina).",
   "maniqui_gambeson": {
     "nombre": "Gambesón y yelmo",
     "peso": 9,
@@ -83,8 +83,10 @@
       ]
     },
     "huecos": [
-      "cuello",
-      "brazos"
+      "rendija",
+      "axila",
+      "ingle",
+      "corva"
     ]
   },
   "sin_armadura": {

@@ -12,6 +12,7 @@
     "test:e2e": "playwright test --project=humo",
     "rendimiento": "playwright test --project=rendimiento",
     "presupuestos": "vite build && LIZA_PREVIEW=1 playwright test --project=presupuestos",
+    "equilibrio": "vitest run --config vitest.equilibrio.config.ts && node ../tools/informe-equilibrio.mjs",
     "espacio": "node ../tools/espacio.mjs",
     "limpiar": "node ../tools/limpiar.mjs",
     "assets": "node ../tools/descargar-assets.mjs"

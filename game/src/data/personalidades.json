@@ -1,0 +1,10 @@
+{
+  "_nota": "Personalidades (sección 11): multiplican los puntajes de utilidad y ajustan hábitos. distancia: metros que prefiere guardar respecto a su alcance (negativo = se pega). remata: probabilidad de rematar a un rival rendido en un combate a muerte.",
+  "equilibrado":     { "nombre": "Equilibrado",     "atacar": 1.0, "bloquear": 1.0, "contraatacar": 1.0, "rodear": 1.0, "retroceder": 1.0, "patear": 1.0, "finta": 1.0, "estocada": 1.0, "distancia": 0.0,  "paciencia": 1.0, "remata": 0.35 },
+  "agresivo":        { "nombre": "Agresivo",        "atacar": 1.45, "bloquear": 0.8, "contraatacar": 1.0, "rodear": 0.6, "retroceder": 0.5, "patear": 1.3, "finta": 0.6, "estocada": 0.9, "distancia": -0.2, "paciencia": 0.45, "remata": 0.6 },
+  "defensivo":       { "nombre": "Defensivo",       "atacar": 0.7, "bloquear": 1.3, "contraatacar": 1.2, "rodear": 1.2, "retroceder": 1.3, "patear": 0.7, "finta": 0.6, "estocada": 1.0, "distancia": 0.35, "paciencia": 1.6, "remata": 0.15 },
+  "contragolpeador": { "nombre": "Contragolpeador", "atacar": 0.75, "bloquear": 1.2, "contraatacar": 1.7, "rodear": 1.1, "retroceder": 1.0, "patear": 0.9, "finta": 0.8, "estocada": 1.1, "distancia": 0.15, "paciencia": 1.3, "remata": 0.3, "paradas": 1.35 },
+  "fintador":        { "nombre": "Fintador",        "atacar": 1.1, "bloquear": 1.0, "contraatacar": 1.0, "rodear": 1.1, "retroceder": 0.9, "patear": 1.0, "finta": 3.2, "estocada": 1.2, "distancia": 0.0,  "paciencia": 0.9, "remata": 0.25 },
+  "bruto":           { "nombre": "Bruto",           "atacar": 1.3, "bloquear": 0.75, "contraatacar": 0.9, "rodear": 0.5, "retroceder": 0.6, "patear": 1.5, "finta": 0.3, "estocada": 0.6, "distancia": -0.1, "paciencia": 0.6, "remata": 0.85 },
+  "paciente":        { "nombre": "Paciente",        "atacar": 0.6, "bloquear": 1.35, "contraatacar": 1.4, "rodear": 1.3, "retroceder": 1.1, "patear": 0.8, "finta": 0.5, "estocada": 1.0, "distancia": 0.25, "paciencia": 2.0, "remata": 0.1 }
+}

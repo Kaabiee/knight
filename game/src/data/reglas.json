@@ -42,7 +42,32 @@
     "guardiaRotaTicks": 36,
     "pausaImpactoTicks": 3,
     "danioFuerte": 15,
-    "patada": { "preparacion": 9, "golpe": 6, "recuperacion": 18, "alcance": 1.45, "anguloGrados": 90, "danio": 4, "estaminaRival": 20 }
+    "patada": {
+      "preparacion": 9,
+      "golpe": 6,
+      "recuperacion": 18,
+      "alcance": 1.45,
+      "anguloGrados": 90,
+      "danio": 4,
+      "estaminaRival": 20
+    },
+    "resbalon": {
+      "_nota": "Golpe en ángulo contra placas: resbala si el coseno entre la velocidad del filo y la normal de la superficie es menor que cosenoMax.",
+      "cosenoMax": 0.42,
+      "factor": 0.3
+    },
+    "choqueHojas": {
+      "distancia": 0.05,
+      "reboteTicks": 16
+    },
+    "aturdimientoContundenteTicks": 40,
+    "tambaleoGanchoTicks": 30,
+    "desarmeManosProb": 0.45,
+    "cambioAgarreTicks": 12,
+    "cambioArmaTicks": 30,
+    "recogerTicks": 36,
+    "alcanceRecoger": 0.9,
+    "danioAsta": 0.35
   },
   "zonas": {
     "cabeza": 1.5,
@@ -53,9 +78,127 @@
     "piernas": 0.8
   },
   "matriz": {
-    "corte":       { "ninguna": 1.0, "acolchado": 0.6, "malla": 0.25, "placas": 0.05 },
-    "estocada":    { "ninguna": 1.0, "acolchado": 0.7, "malla": 0.5,  "placas": 0.1, "placasHueco": 0.9 },
-    "contundente": { "ninguna": 0.8, "acolchado": 0.6, "malla": 0.7,  "placas": 0.45 }
+    "corte": {
+      "ninguna": 1.0,
+      "acolchado": 0.6,
+      "malla": 0.25,
+      "placas": 0.05
+    },
+    "estocada": {
+      "ninguna": 1.0,
+      "acolchado": 0.7,
+      "malla": 0.5,
+      "placas": 0.1,
+      "placasHueco": 0.9
+    },
+    "contundente": {
+      "ninguna": 1.12,
+      "acolchado": 0.7,
+      "malla": 0.7,
+      "placas": 0.45
+    },
+    "perforante": {
+      "ninguna": 0.9,
+      "acolchado": 0.75,
+      "malla": 0.6,
+      "placas": 0.35,
+      "placasHueco": 0.9
+    }
   },
-  "capaInferiorSuma": 0.15
+  "capaInferiorSuma": 0.15,
+  "huecos": {
+    "_nota": "Huecos de la armadura (sección 10.7): volúmenes pequeños del cuerpo (espacio local, origen en los pies) donde una estocada o un pico no encuentra las placas. 'desde': frente (solo de cara), detras (solo por la espalda) o todos. El radio se multiplica por la precisión del arma.",
+    "rendija": {
+      "zona": "cabeza",
+      "a": [
+        -0.06,
+        1.69,
+        0.13
+      ],
+      "b": [
+        0.06,
+        1.69,
+        0.13
+      ],
+      "r": 0.035,
+      "desde": "frente"
+    },
+    "axila": {
+      "zona": "brazos",
+      "lados": true,
+      "a": [
+        0.15,
+        1.25,
+        0.05
+      ],
+      "b": [
+        0.2,
+        1.33,
+        0.03
+      ],
+      "r": 0.06,
+      "desde": "todos"
+    },
+    "ingle": {
+      "zona": "piernas",
+      "lados": true,
+      "a": [
+        0.07,
+        0.82,
+        0.1
+      ],
+      "b": [
+        0.07,
+        0.9,
+        0.1
+      ],
+      "r": 0.06,
+      "desde": "todos"
+    },
+    "corva": {
+      "zona": "piernas",
+      "lados": true,
+      "a": [
+        0.11,
+        0.46,
+        -0.08
+      ],
+      "b": [
+        0.11,
+        0.54,
+        -0.08
+      ],
+      "r": 0.05,
+      "desde": "detras"
+    }
+  },
+  "partida": {
+    "_nota": "Reglas configurables (sección 12) y su valor por defecto.",
+    "asaltos": 3,
+    "tiempoAsaltoSeg": 0,
+    "danio": 1,
+    "victoria": "muerte",
+    "remates": true,
+    "sangre": true,
+    "umbralRendido": 18,
+    "ventanaRemateTicks": 180,
+    "remateTicks": 110,
+    "alcanceRemate": 2.0,
+    "sangreMin": 4,
+    "ventanaTiempoTicks": 60
+  },
+  "campos": {
+    "liza": {
+      "semiEjeX": 12,
+      "semiEjeZ": 8,
+      "postes": 56,
+      "alto": 1.15
+    },
+    "arena": {
+      "semiEjeX": 24,
+      "semiEjeZ": 15,
+      "postes": 72,
+      "alto": 1.15
+    }
+  }
 }

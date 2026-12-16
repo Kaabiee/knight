@@ -164,6 +164,7 @@ export class Entrada {
   private static readonly ACCIONES_MANDO: Partial<Record<Accion, string>> = {
     esquivar: 'Mando:A', patada: 'Mando:B', finta: 'Mando:LB', estocada: 'Mando:RB', bloquear: 'Mando:LT', atacar: 'Mando:RT',
     correr: 'Mando:L3', camara: 'Mando:Arriba', pausa: 'Mando:Menu', fijar: 'Mando:R3', hombro: 'Mando:Derecha',
+    agarre: 'Mando:Y', secundaria: 'Mando:Izquierda', gesto: 'Mando:Abajo', radial: 'Mando:X',
   };
 
   private leerMando(dt: number): void {

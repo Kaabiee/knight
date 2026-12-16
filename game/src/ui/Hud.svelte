@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { ui } from './estado.svelte.ts';
+  import { ui, jugando, acciones } from './estado.svelte.ts';
+  import { NOMBRES_ORDENES } from '../ai/duelo-ia.ts';
   import type { DireccionAtaque } from '../core/comandos.ts';
 
   const h = $derived(ui.hud);
@@ -7,6 +8,9 @@
   const ladoRival = (d: DireccionAtaque | null) =>
     d === 'derecha' ? 'izquierda' : d === 'izquierda' ? 'derecha' : d;
   const flechas = ['arriba', 'derecha', 'abajo', 'izquierda'] as const;
+  const RADIAL = { arriba: NOMBRES_ORDENES.atacar, derecha: NOMBRES_ORDENES.agrupar, abajo: NOMBRES_ORDENES.defender, izquierda: NOMBRES_ORDENES.herido };
+  const marcas = (n: number) => Array.from({ length: Math.max(1, n) }, (_, k) => k);
+  const COLORES = ['#8aa6d6', '#d68a8a', '#a8d68a', '#d6c38a', '#b98ad6', '#8ad6cf'];
   let mensajeVisible = $state(false);
   let temporizador: ReturnType<typeof setTimeout> | undefined;
   $effect(() => {
@@ -28,20 +32,64 @@
 
   <!-- Asaltos -->
   <div class="asaltos">
-    <span class="marcas">{#each [0, 1] as k}<b class:ganado={h.victorias[0] > k}></b>{/each}</span>
-    <span class="asalto">Asalto {h.asalto}</span>
-    <span class="marcas">{#each [0, 1] as k}<b class:ganado={h.victorias[1] > k} class="rojo"></b>{/each}</span>
+    {#if h.numEquipos === 2}
+      <span class="marcas">{#each marcas(h.asaltosParaGanar) as k}<b class:ganado={(h.victorias[0] ?? 0) > k}></b>{/each}</span>
+      <span class="asalto">Asalto {h.asalto}{#if h.tiempo >= 0} · {Math.floor(h.tiempo / 60)}:{String(h.tiempo % 60).padStart(2, '0')}{/if}</span>
+      <span class="marcas">{#each marcas(h.asaltosParaGanar) as k}<b class:ganado={(h.victorias[1] ?? 0) > k} class="rojo"></b>{/each}</span>
+    {:else}
+      <span class="asalto">Asalto {h.asalto} · gana quien sume {h.asaltosParaGanar}{#if h.tiempo >= 0} · {Math.floor(h.tiempo / 60)}:{String(h.tiempo % 60).padStart(2, '0')}{/if}</span>
+    {/if}
   </div>
+
+  <!-- Equipos y todos contra todos: la lista de luchadores -->
+  {#if h.todos.length}
+    <div class="lista">
+      {#each h.todos as l, i}
+        <div class="fila" class:yo={l.yo} class:fuera={l.estado === 'caido' || l.estado === 'rendido' || l.estado === 'rematado'}>
+          <i class="color" style="background:{h.numEquipos === 2 ? COLORES[l.equipo] : COLORES[i % COLORES.length]}"></i>
+          <span>{l.nombre}</span>
+          {#if h.numEquipos > 2}<em>{h.victorias[l.equipo] ?? 0}</em>{/if}
+          <div class="barra vida mini"><i style="width:{l.vida}%"></i></div>
+        </div>
+      {/each}
+    </div>
+  {/if}
 
   <!-- Jugador -->
   <div class="jugador">
     <div class="nombre">{h.jugador.nombre}</div>
     <div class="barra vida"><i style="width:{h.jugador.vida}%"></i></div>
     <div class="barra estamina"><i style="width:{h.jugador.estamina}%" class:baja={h.jugador.estamina < 20}></i></div>
+    <div class="arma">{h.jugador.arma}{#if h.agarre} · <b>{h.agarre}</b> <small>(R)</small>{/if}</div>
   </div>
 
+  {#if h.rendidoCerca}<div class="indicacion">Rendido a tus pies · <b>ataca</b> para rematar · <b>G</b> para perdonar</div>{/if}
+  {#if h.armaCerca}<div class="indicacion">{h.armaCerca} en el suelo · <b>R</b> para recogerla</div>{/if}
+
+  <!-- Menú radial de órdenes (mantén T y elige con el ratón) -->
+  {#if ui.radial.abierto}
+    <div class="radial">
+      {#each flechas as f}<div class="opcion {f}" class:elegida={ui.radial.opcion === f}>{RADIAL[f]}</div>{/each}
+    </div>
+  {/if}
+
+  <!-- Entrenamiento: el maestro de armas o el poste -->
+  {#if ui.modo === 'entrenamiento'}
+    <div class="maestro">
+      {#if ui.opciones.entrenamiento.submodo === 'tutorial'}
+        <h3>El maestro de armas · {Math.min(ui.entrenamiento.paso + 1, ui.entrenamiento.total)}/{ui.entrenamiento.total}</h3>
+        <div class="titulo">{ui.entrenamiento.titulo}</div>
+        <p>{ui.entrenamiento.texto}</p>
+        {#if !ui.entrenamiento.hecho}<button onclick={() => acciones.entrenamientoSaltar()}>Saltar paso</button>{/if}
+      {:else}
+        <h3>{ui.opciones.entrenamiento.submodo === 'poste' ? 'Poste de práctica' : ui.opciones.entrenamiento.submodo === 'maniqui' ? 'Maniquí' : 'Práctica libre'}</h3>
+        <p>{ui.entrenamiento.ultimoGolpe || 'Golpea para ver el daño de cada golpe.'}</p>
+      {/if}
+    </div>
+  {/if}
+
   <!-- Retícula: tu dirección (blanco) y el golpe del rival (rojo) -->
-  {#if ui.modo === 'duelo'}
+  {#if jugando(ui.modo)}
     <div class="reticula" class:bloqueando={h.bloqueando} class:contra={h.contraataque}>
       {#each flechas as f}
         <span class="flecha {f}" class:mia={h.miDir === f} class:peligro={ladoRival(h.dirRival) === f}></span>
@@ -60,10 +108,10 @@
     {/key}
   {/if}
 
-  {#if ui.pantalla === 'juego' && ui.modo === 'duelo' && !h.capturado && !h.usandoMando}
+  {#if ui.pantalla === 'juego' && jugando(ui.modo) && !h.capturado && !h.usandoMando}
     <div class="aviso">Haz clic para tomar el control</div>
   {/if}
-  {#if ui.modo !== 'duelo'}
+  {#if !jugando(ui.modo)}
     <div class="modo">{ui.modo === 'repeticion' ? `Repetición · ${Math.round(ui.repeticion.progreso * 100)} %` : 'IA contra IA'} · V cambia la cámara · Esc para el menú</div>
   {/if}
   {#if ui.depuracion.camaraLenta !== 1}
@@ -73,12 +121,18 @@
   {#if ui.depuracion.panelIA && ui.depuracion.ia}
     {@const ia = ui.depuracion.ia}
     <div class="panel-ia">
-      <h3>IA · {h.rival.nombre}</h3>
+      <h3>IA · {ia.nombre} <small>(F6: siguiente)</small></h3>
+      <div><span>Estado</span><b>{ia.estado}</b></div>
       <div><span>Intención</span><b>{ia.intencion}</b></div>
+      <div><span>Objetivo</span><b>{ia.objetivo}</b></div>
+      <div><span>Carácter</span><b>{ia.personalidad} · {ia.dificultad}</b></div>
+      <div><span>Prevé</span><b>{ia.prevision}</b></div>
+      <div><span>Orden</span><b>{ia.orden}</b></div>
+      <div><span>Agarre</span><b>{ia.agarre}</b></div>
+      <div><span>Tus golpes</span><b>↑{ia.usoDirecciones.arriba} ↓{ia.usoDirecciones.abajo} ←{ia.usoDirecciones.izquierda} →{ia.usoDirecciones.derecha}</b></div>
       <div><span>Ve de ti</span><b>{ia.vistoDelRival}</b></div>
       <div><span>Reacción</span><b>{ia.reaccionTicks} pasos ({Math.round((ia.reaccionTicks / 60) * 1000)} ms)</b></div>
       <div><span>Distancia</span><b>{ia.distancia.toFixed(2)} m</b></div>
-      <div><span>Estado</span><b>{h.rival.estado}</b></div>
       {#each Object.entries(ia.puntajes).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)) as [k, v]}
         <div class="puntaje"><span>{k}</span><i style="width:{Math.min(100, (v ?? 0) * 50)}%"></i><b>{(v ?? 0).toFixed(2)}</b></div>
       {/each}
@@ -98,6 +152,29 @@
   .fina { height: 3px; }
   .rival { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); width: 360px; text-align: center; }
   .jugador { position: absolute; left: 32px; bottom: 30px; width: 300px; }
+  .lista { position: absolute; right: 18px; top: 18px; width: 230px; display: flex; flex-direction: column; gap: 5px; }
+  .fila { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 3px 8px; font: 12px var(--serif); color: var(--tinta); text-shadow: 0 1px 3px #000; }
+  .fila.yo span { color: var(--oro); }
+  .fila.fuera { opacity: 0.4; }
+  .fila em { font-style: normal; color: var(--tinta-suave); }
+  .fila .mini { grid-column: 2 / -1; height: 4px; }
+  .color { width: 8px; height: 8px; border-radius: 50%; }
+  .arma { margin-top: 6px; font: 12px var(--serif); color: var(--tinta-suave); text-shadow: 0 1px 3px #000; }
+  .arma b { color: var(--oro); font-weight: 500; }
+  .indicacion { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); font-size: 13px; color: var(--tinta); background: rgba(0, 0, 0, 0.55); padding: 7px 14px; border-radius: 3px; }
+  .indicacion b { color: var(--oro); }
+  .radial { position: absolute; left: 50%; top: 50%; width: 360px; height: 220px; transform: translate(-50%, -50%); }
+  .radial .opcion { position: absolute; padding: 8px 12px; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 3px; font: 13px var(--serif); color: var(--tinta-suave); white-space: nowrap; }
+  .radial .opcion.elegida { color: #1a140c; background: var(--oro); border-color: var(--oro); }
+  .radial .arriba { left: 50%; top: 0; transform: translateX(-50%); }
+  .radial .abajo { left: 50%; bottom: 0; transform: translateX(-50%); }
+  .radial .izquierda { left: 0; top: 50%; transform: translateY(-50%); }
+  .radial .derecha { right: 0; top: 50%; transform: translateY(-50%); }
+  .maestro { position: absolute; right: 18px; bottom: 24px; width: 330px; padding: 12px 14px; background: rgba(14, 12, 9, 0.82); border: 1px solid rgba(214, 178, 106, 0.25); border-radius: 4px; pointer-events: auto; }
+  .maestro h3 { margin: 0 0 6px; font: 600 10px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--oro); }
+  .maestro .titulo { font: 18px var(--serif); color: var(--tinta); margin-bottom: 4px; }
+  .maestro p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--tinta-suave); }
+  .maestro button { margin-top: 10px; font: 12px var(--sans); color: var(--tinta); background: #221d17; border: 1px solid #4a4031; padding: 6px 10px; border-radius: 3px; cursor: pointer; }
   .asaltos { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; font: 12px var(--serif); color: var(--tinta-suave); letter-spacing: 0.1em; }
   .marcas { display: flex; gap: 5px; }
   .marcas b { width: 9px; height: 9px; border: 1px solid #8aa6d6; transform: rotate(45deg); }

@@ -1,6 +1,7 @@
 {
-  "escudero":       { "nombre": "Escudero",         "reaccionMs": 450, "probBloqueo": 0.35, "probParada": 0.05, "probFinta": 0.0,  "agresividad": 0.45, "errorDireccion": 0.35 },
-  "caballero":      { "nombre": "Caballero",        "reaccionMs": 320, "probBloqueo": 0.6,  "probParada": 0.2,  "probFinta": 0.08, "agresividad": 0.55, "errorDireccion": 0.2 },
-  "campeon":        { "nombre": "Campeón",          "reaccionMs": 220, "probBloqueo": 0.8,  "probParada": 0.45, "probFinta": 0.18, "agresividad": 0.6,  "errorDireccion": 0.1 },
-  "maestro_armas":  { "nombre": "Maestro de armas", "reaccionMs": 150, "probBloqueo": 0.92, "probParada": 0.75, "probFinta": 0.28, "agresividad": 0.65, "errorDireccion": 0.04 }
+  "_nota": "Dificultades (sección 11). reaccionMs: tiempo de reacción a lo que ve. errorTiempo: probabilidad de bloquear a destiempo. olvido: probabilidad de no reaccionar a un ataque. adaptacion: cuánto aprende de las direcciones que usas (0 = nada). anticipacion: pasos de reacción que ahorra cuando acierta la dirección prevista.",
+  "escudero":      { "nombre": "Escudero",         "reaccionMs": 450, "probBloqueo": 0.38, "probParada": 0.04, "probFinta": 0.0,  "agresividad": 0.42, "errorDireccion": 0.35, "errorTiempo": 0.3,  "olvido": 0.22, "adaptacion": 0.0,  "anticipacion": 0,  "usaHuecos": 0.1 },
+  "caballero":     { "nombre": "Caballero",        "reaccionMs": 320, "probBloqueo": 0.6,  "probParada": 0.18, "probFinta": 0.08, "agresividad": 0.52, "errorDireccion": 0.2,  "errorTiempo": 0.18, "olvido": 0.1,  "adaptacion": 0.25, "anticipacion": 4,  "usaHuecos": 0.4 },
+  "campeon":       { "nombre": "Campeón",          "reaccionMs": 220, "probBloqueo": 0.8,  "probParada": 0.42, "probFinta": 0.18, "agresividad": 0.58, "errorDireccion": 0.1,  "errorTiempo": 0.08, "olvido": 0.04, "adaptacion": 0.6,  "anticipacion": 7,  "usaHuecos": 0.75 },
+  "maestro_armas": { "nombre": "Maestro de armas", "reaccionMs": 150, "probBloqueo": 0.92, "probParada": 0.72, "probFinta": 0.28, "agresividad": 0.62, "errorDireccion": 0.04, "errorTiempo": 0.03, "olvido": 0.01, "adaptacion": 0.9,  "anticipacion": 9,  "usaHuecos": 0.95 }
 }

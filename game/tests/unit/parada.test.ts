@@ -34,7 +34,7 @@ describe('defensa (sección 10.4) y ventanas de parada (10.5)', () => {
   it('bloquear con tiempo de sobra es un bloqueo normal', async () => {
     const { contacto, d } = await escena('clasico', 0);
     expect(contacto?.tipo).toBe('bloqueo');
-    expect(d.luchadores[0].estado).toBe('rebote');
+    expect(d.luchadores[0]!.estado).toBe('rebote');
   });
 
   it('bloquear justo antes del impacto es una parada y aturde al atacante', async () => {
@@ -42,8 +42,10 @@ describe('defensa (sección 10.4) y ventanas de parada (10.5)', () => {
     const impacto = ref.impactoTick;
     const { contacto, d } = await escena('clasico', impacto - 3);
     expect(contacto?.tipo).toBe('parada');
-    expect(d.luchadores[0].estado).toBe('aturdido');
-    expect(d.luchadores[1].contraHasta).toBeGreaterThan(d.tick);
+    // Aturdido o, si la parada le arrancó el arma, tambaleándose y desarmado.
+    const at = d.luchadores[0]!;
+    expect(at.estado === 'aturdido' || (at.estado === 'tambaleo' && at.activa === 'punos')).toBe(true);
+    expect(d.luchadores[1]!.contraHasta).toBeGreaterThan(d.tick);
   });
 
   it('la ventana de parada es más amplia en Asistido que en Maestro', async () => {
@@ -73,7 +75,7 @@ describe('defensa (sección 10.4) y ventanas de parada (10.5)', () => {
     d.paso([mirando(d, 0), mirando(d, 1)]);
     d.paso([mirando(d, 0, { finta: true }), mirando(d, 1)]);
     expect(finta).toBe(true);
-    expect(d.luchadores[0].estado).toBe('libre');
+    expect(d.luchadores[0]!.estado).toBe('libre');
   });
 
   it('la patada rompe la guardia de quien bloquea', async () => {
@@ -89,7 +91,7 @@ describe('defensa (sección 10.4) y ventanas de parada (10.5)', () => {
   it('bloquear sin estamina rompe la guardia', async () => {
     const d = await nuevoDuelo(5);
     acercar(d, 1.5);
-    d.luchadores[1].estamina = 2;
+    d.luchadores[1]!.estamina = 2;
     let rota = false;
     d.bus.on('guardiaRota', (e) => (rota = e.luchador === 1 && e.motivo === 'estamina'));
     d.paso([mirando(d, 0, { atacar: true }), mirando(d, 1, { bloquear: true })]);

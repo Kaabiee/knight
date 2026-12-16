@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { calcularDanio, multiplicadorArmadura } from '../../src/combat/danio.ts';
-import { ARMADURAS } from '../../src/combat/datos.ts';
+import { ARMADURAS, REGLAS } from '../../src/combat/datos.ts';
 
 describe('daño por zonas y armadura (sección 10.7)', () => {
   it('sin armadura usa la fila "ninguna" de la matriz', () => {
     expect(multiplicadorArmadura('corte', [], false)).toBe(1);
-    expect(multiplicadorArmadura('contundente', [], false)).toBe(0.8);
+    expect(multiplicadorArmadura('contundente', [], false)).toBe(REGLAS.matriz.contundente.ninguna);
   });
   it('manda la capa más fuerte', () => {
     expect(multiplicadorArmadura('corte', ['placas'], false)).toBe(0.05);

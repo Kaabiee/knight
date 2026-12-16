@@ -115,6 +115,62 @@ export class Sonidos {
     this.golpeRuido(d, t, 0.3, 6500, 2, 0.25, 'highpass');
   }
 
+  /** Dos hojas que chocan en el aire: un tañido agudo y largo. */
+  choque(pos: Vec3): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, d = this.salida(pos);
+    this.campana(d, t, 1480 + Math.random() * 200, 1.3, 0.24);
+    this.campana(d, t + 0.01, 2210, 0.8, 0.1);
+    this.golpeRuido(d, t, 0.12, 5200, 1.5, 0.3, 'highpass');
+  }
+
+  /** El filo que resbala sobre la placa: un chirrido corto. */
+  resbalon(pos: Vec3): void {
+    if (!this.ctx) return;
+    const c = this.ctx, t = c.currentTime, d = this.salida(pos);
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(2600, t);
+    o.frequency.exponentialRampToValueAtTime(1200, t + 0.22);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.05, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.25);
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 3000;
+    f.Q.value = 3;
+    o.connect(f).connect(g).connect(d);
+    o.start(t);
+    o.stop(t + 0.3);
+    this.golpeRuido(d, t, 0.2, 4800, 2.5, 0.25, 'highpass');
+  }
+
+  /** Arma que sale volando al desarmar. */
+  desarme(pos: Vec3): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, d = this.salida(pos);
+    this.campana(d, t, 990, 0.9, 0.25);
+    this.golpeRuido(d, t, 0.08, 2200, 1, 0.5);
+  }
+
+  /** El escudo para el golpe sin que el defensor bloquee. */
+  cubierto(pos: Vec3): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, d = this.salida(pos);
+    this.golpeRuido(d, t, 0.16, 520, 1.2, 0.9, 'lowpass');
+    this.campana(d, t, 420, 0.3, 0.08);
+  }
+
+  /** Un arma que cae al suelo. */
+  armaCae(pos: Vec3): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, d = this.salida(pos);
+    this.campana(d, t, 760, 0.35, 0.12);
+    this.campana(d, t + 0.12, 700, 0.25, 0.07);
+    this.golpeRuido(d, t, 0.1, 700, 1, 0.35, 'lowpass');
+  }
+
   silbido(pos: Vec3): void {
     if (!this.ctx) return;
     const c = this.ctx, t = c.currentTime, d = this.salida(pos);

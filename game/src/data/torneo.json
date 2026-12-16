@@ -1,0 +1,14 @@
+{
+  "_nota": "Rivales del torneo (sección 12). caballero: prediseñado de la Armería que viste. El Campeón de Varcastro espera como cabeza de serie en la otra mitad del cuadro.",
+  "rivales": [
+    { "id": "hugo", "nombre": "Hugo de Brenhal", "casa": "brenhal", "dificultad": "escudero", "personalidad": "paciente", "arma": "espada_armas", "escudo": "cometa", "caballero": "sin_yelmo", "apodo": "el paciente" },
+    { "id": "rodrigo", "nombre": "Rodrigo el Bravo", "casa": "", "dificultad": "escudero", "personalidad": "agresivo", "arma": "maza", "caballero": "escudero", "apodo": "caballero sin casa" },
+    { "id": "ximena", "nombre": "Doña Ximena de Ardemar", "casa": "ardemar", "dificultad": "caballero", "personalidad": "fintador", "arma": "espada_larga", "caballero": "brigantina", "cuerpo": "femenino", "apodo": "la de las mil fintas" },
+    { "id": "bertrand", "nombre": "Bertrand de Verdalia", "casa": "verdalia", "dificultad": "caballero", "personalidad": "contragolpeador", "arma": "lanza", "caballero": "normando", "apodo": "el que espera" },
+    { "id": "aldric", "nombre": "Don Aldric de Brenhal", "casa": "brenhal", "dificultad": "caballero", "personalidad": "defensivo", "arma": "espada_armas", "escudo": "heater", "caballero": "milanes", "apodo": "el muro de Brenhal" },
+    { "id": "garceran", "nombre": "Mosén Garcerán de Torrenegra", "casa": "torrenegra", "dificultad": "campeon", "personalidad": "bruto", "arma": "alabarda", "caballero": "gotico", "apodo": "el Bruto de Torrenegra" },
+    { "id": "inigo", "nombre": "Íñigo de Torrenegra", "casa": "torrenegra", "dificultad": "campeon", "personalidad": "fintador", "arma": "hacha_armas", "caballero": "gotico", "apodo": "el zorro de Torrenegra" },
+    { "id": "campeon", "nombre": "El Campeón de Varcastro", "casa": "corona", "dificultad": "maestro_armas", "personalidad": "contragolpeador", "arma": "espada_larga", "secundaria": "daga_rondel", "caballero": "campeon", "apodo": "defensor de la corona", "final": true }
+  ],
+  "reglas": { "asaltos": 3, "victoria": "rendicion", "tiempoAsaltoSeg": 0, "danio": 1, "remates": true, "sangre": true }
+}

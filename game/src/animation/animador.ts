@@ -18,6 +18,14 @@ export interface EstadoAnimacion {
   mirar: THREE.Vector3 | null; // cabeza del rival
   caida: number; // 0–1
   primeraPersona: boolean;
+  /** Clase del arma en la mano (una_mano, dos_manos, asta, daga, punos): decide dónde van las manos. */
+  clase?: string;
+  agarre?: string;
+  /** Lleva escudo embrazado en el brazo izquierdo. */
+  escudo?: boolean;
+  bloqueando?: boolean;
+  /** Rendido: hinca la rodilla y baja el arma. */
+  rendido?: boolean;
 }
 
 const tmp = new THREE.Vector3();
@@ -68,7 +76,7 @@ export class Animador {
 
     // 3. Postura de combate: rodillas un poco flexionadas, peso bajo.
     const guardia = e.estado === 'caido' ? 0 : 1;
-    const bajar = this.agacharse.actualizar(0.045 * guardia + (e.estado === 'golpe' ? 0.03 : 0) + (v > 3.6 ? 0.02 : 0), dt);
+    const bajar = this.agacharse.actualizar(0.045 * guardia + (e.estado === 'golpe' ? 0.03 : 0) + (v > 3.6 ? 0.02 : 0) + (e.rendido ? 0.36 : 0), dt);
     const bote = Math.abs(Math.sin(this.fase)) * 0.022 * amp;
     h.cadera.position.y -= (bajar + bote) * s;
 
@@ -81,6 +89,7 @@ export class Animador {
     if (e.estado === 'preparacion') incl = -0.02;
     if (e.estado === 'tambaleo' || e.estado === 'aturdido') incl = -0.25;
     if (v > 3.6) incl += 0.12;
+    if (e.rendido) incl = 0.45;
     const inclinacion = this.inclinacion.actualizar(incl, dt);
     const rx = this.reaccionX.actualizar(0, dt), rz = this.reaccionZ.actualizar(0, dt);
     this.respiracion += dt;
@@ -102,10 +111,28 @@ export class Animador {
       apuntar(h.cabeza, h.cabeza.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(-Math.sin(e.yaw), 0, -Math.cos(e.yaw))), objetivo, 0.5);
     }
 
-    // 6. Brazos: mano derecha junto a la cruz, la izquierda más abajo en el puño.
+    // 6. Brazos según la clase del arma: las dos manos en el puño (dos manos), a lo largo del asta,
+    // o la derecha en el arma y la izquierda con el escudo (una mano y daga).
     const dir = tmp.subVectors(e.punta, e.cruz).normalize().clone();
-    const manoD = e.cruz.clone().addScaledVector(dir, -0.045);
-    const manoI = e.cruz.clone().addScaledVector(dir, -0.15);
+    const mano = e.cruz.clone().addScaledVector(dir, -0.06);
+    const manoD = mano.clone().addScaledVector(dir, 0.015);
+    let manoI = e.cruz.clone().addScaledVector(dir, -0.15);
+    const clase = e.clase ?? 'dos_manos';
+    const local = (x: number, y: number, z: number) => c.grupo.localToWorld(new THREE.Vector3(x * s, y * s, z * s));
+    if (clase === 'dos_manos') {
+      if (e.agarre === 'media') manoI = mano.clone().addScaledVector(dir, 0.34);
+      else if (e.agarre === 'pomo') manoI = mano.clone().addScaledVector(dir, -0.16);
+    } else if (clase === 'asta') {
+      manoI = mano.clone().addScaledVector(dir, -0.48);
+    } else if (e.escudo) {
+      // Escudo en guardia delante del costado izquierdo; al bloquear, alto y de frente.
+      manoI = e.bloqueando ? local(-0.12, 1.38, -0.42) : local(-0.26, 1.12, -0.3);
+    } else if (clase === 'punos') {
+      manoI = local(-0.18, 1.3, -0.32);
+    } else {
+      // Sin escudo, la izquierda queda delante del pecho, lista para agarrar o protegerse.
+      manoI = local(-0.22, 1.08, -0.2);
+    }
     const lado = new THREE.Vector3(Math.cos(e.yaw), 0, -Math.sin(e.yaw));
     const atras = new THREE.Vector3(Math.sin(e.yaw), 0, Math.cos(e.yaw));
     for (const [l, mano, sg] of [['d', manoD, 1], ['i', manoI, -1]] as const) {

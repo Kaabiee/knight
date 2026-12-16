@@ -1360,23 +1360,23 @@ Si empezamos en la segunda quincena de diciembre de 2026, la Demo 1.0 estaría l
 **Depende de:** F3 (animación) y F5 (fichas de armadura).
 
 **Armas**
-- [ ] (C) Generador de armas en el Taller: hojas con perfiles de la tipología de Oakeshott, guardas, empuñaduras, pomos, astas y cabezas
-- [ ] (C) Las 8 armas de la demo con la escala y el peso reales
-- [ ] (C) Personalización básica: hoja, guarda, pomo y acabados
-- [ ] (C) Vaina en la cadera
-- [ ] (C) Animaciones por clase de arma: una mano, dos manos, asta y daga
+- [x] (C) Generador de armas en el Taller: hojas con perfiles de la tipología de Oakeshott, guardas, empuñaduras, pomos, astas y cabezas
+- [x] (C) Las 8 armas de la demo con la escala y el peso reales
+- [x] (C) Personalización básica: hoja, guarda, pomo y acabados
+- [x] (C) Vaina en la cadera
+- [x] (C) Animaciones por clase de arma: una mano, dos manos, asta y daga
 
 **Daño**
-- [ ] (C) Matriz definitiva por tipo de golpe y protección, en archivos de datos
-- [ ] (C) Huecos de la armadura: axilas, ingles, rendija del yelmo y corvas
-- [ ] (C) Media espada y golpe de pomo; cambio de cara en el hacha y el martillo
-- [ ] (C) Golpes que resbalan en las placas, choques de hojas, desarmes y armas caídas que se pueden recoger
+- [x] (C) Matriz definitiva por tipo de golpe y protección, en archivos de datos
+- [x] (C) Huecos de la armadura: axilas, ingles, rendija del yelmo y corvas
+- [x] (C) Media espada y golpe de pomo; cambio de cara en el hacha y el martillo
+- [x] (C) Golpes que resbalan en las placas, choques de hojas, desarmes y armas caídas que se pueden recoger
 
 **Respuesta**
-- [ ] (C) Chispas, sonidos provisionales según el material y vibración del control
+- [x] (C) Chispas, sonidos provisionales según el material y vibración del control
 
 **Equilibrio**
-- [ ] (C) Simulador: miles de duelos de IA contra IA con cada combinación de arma y armadura, con un informe de victorias
+- [x] (C) Simulador: miles de duelos de IA contra IA con cada combinación de arma y armadura, con un informe de victorias
 - [ ] (T) Probar cada arma contra cada armadura
 
 **Armaduras en paralelo:** A6 Gótico.
@@ -1391,28 +1391,28 @@ Si empezamos en la segunda quincena de diciembre de 2026, la Demo 1.0 estaría l
 **Depende de:** F6.
 
 **IA de duelo**
-- [ ] (C) IA por utilidad con máquina de estados y percepción retrasada
-- [ ] (C) 4 dificultades × 6 personalidades, con errores a propósito según la dificultad
-- [ ] (C) Adaptación: cuenta qué direcciones usas más y ajusta sus bloqueos
-- [ ] (C) Panel de depuración de la IA
+- [x] (C) IA por utilidad con máquina de estados y percepción retrasada
+- [x] (C) 4 dificultades × 6 personalidades, con errores a propósito según la dificultad
+- [x] (C) Adaptación: cuenta qué direcciones usas más y ajusta sus bloqueos
+- [x] (C) Panel de depuración de la IA
 
 **IA de equipo**
-- [ ] (C) Reparto de objetivos, flanqueo, protección del compañero herido y ataques concentrados
-- [ ] (C) Órdenes rápidas: teclas `1`–`4` y menú radial
+- [x] (C) Reparto de objetivos, flanqueo, protección del compañero herido y ataques concentrados
+- [x] (C) Órdenes rápidas: teclas `1`–`4` y menú radial
 
 **Modos**
-- [ ] (C) Duelo al mejor de 1, 3 o 5 asaltos
-- [ ] (C) 2 vs 2, 3 vs 3 y todos contra todos
-- [ ] (C) Reglas configurables (sección 12)
-- [ ] (C) Rendición y remates con cámara cinematográfica (versión provisional)
-- [ ] (C) Torneo: cuadro de 8 con los rivales de la sección 12, heraldo con voz provisional, presentaciones y ceremonia provisional
+- [x] (C) Duelo al mejor de 1, 3 o 5 asaltos
+- [x] (C) 2 vs 2, 3 vs 3 y todos contra todos
+- [x] (C) Reglas configurables (sección 12)
+- [x] (C) Rendición y remates con cámara cinematográfica (versión provisional)
+- [x] (C) Torneo: cuadro de 8 con los rivales de la sección 12, heraldo con voz provisional, presentaciones y ceremonia provisional
 
 **Entrenamiento**
-- [ ] (C) Tutorial paso a paso con el maestro de armas
-- [ ] (C) Poste de práctica, maniquí que ataca en la dirección elegida y práctica libre con hitboxes visibles
+- [x] (C) Tutorial paso a paso con el maestro de armas
+- [x] (C) Poste de práctica, maniquí que ataca en la dirección elegida y práctica libre con hitboxes visibles
 
 **Pruebas**
-- [ ] (C) Playwright: cada modo arranca y termina sin errores
+- [x] (C) Playwright: cada modo arranca y termina sin errores
 - [ ] (T) Una persona que no conoce el juego hace el tutorial y juega un duelo
 
 **Armaduras en paralelo:** cierre de A6; A10 Daño y desgaste dinámico.

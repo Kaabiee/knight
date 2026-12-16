@@ -2,6 +2,7 @@ import { comandoVacio, type Comando } from '../../src/core/comandos.ts';
 import { yawHacia } from '../../src/core/matematica.ts';
 import type { ModoAsistencia } from '../../src/combat/datos.ts';
 import { Duelo, iniciarFisica, type ConfigDuelo } from '../../src/modes/duelo.ts';
+import type { Luchador } from '../../src/combat/luchador.ts';
 
 export async function nuevoDuelo(semilla = 1, asist: [ModoAsistencia, ModoAsistencia] = ['clasico', 'clasico'], armadura = 'maniqui_malla'): Promise<Duelo> {
   await iniciarFisica();
@@ -24,7 +25,7 @@ export function mirando(d: Duelo, id: number, extra: Partial<Comando> = {}): Com
 /** Acerca a los dos luchadores hasta `dist` metros. */
 export function acercar(d: Duelo, dist = 1.6): void {
   for (let i = 0; i < 600; i++) {
-    const [a, b] = d.luchadores;
+    const [a, b] = d.luchadores as [Luchador, Luchador];
     if (Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z) <= dist) break;
     d.paso([mirando(d, 0, { mz: 1 }), mirando(d, 1, { mz: 1 })]);
   }

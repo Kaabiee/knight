@@ -3,9 +3,10 @@ import { Duelo, type ConfigDuelo } from '../modes/duelo.ts';
 
 /** Una repetición es la configuración, la semilla y los comandos de cada paso: nada más. */
 export interface Grabacion {
-  version: 1;
+  version: 2;
   config: ConfigDuelo;
-  comandos: [ComandoCompacto, ComandoCompacto][];
+  /** Un comando por luchador y por paso. */
+  comandos: ComandoCompacto[][];
   /** Huellas de control cada 60 pasos, para comprobar que la reproducción es idéntica. */
   huellas: Record<number, string>;
 }
@@ -13,10 +14,10 @@ export interface Grabacion {
 export class Grabador {
   readonly grabacion: Grabacion;
   constructor(config: ConfigDuelo) {
-    this.grabacion = { version: 1, config: structuredClone(config), comandos: [], huellas: {} };
+    this.grabacion = { version: 2, config: structuredClone(config), comandos: [], huellas: {} };
   }
-  anotar(comandos: readonly [Comando, Comando], dueloTrasPaso: Duelo): void {
-    this.grabacion.comandos.push([compactar(comandos[0]), compactar(comandos[1])]);
+  anotar(comandos: readonly Comando[], dueloTrasPaso: Duelo): void {
+    this.grabacion.comandos.push(comandos.map(compactar));
     if (dueloTrasPaso.tick % 60 === 0) this.grabacion.huellas[dueloTrasPaso.tick] = dueloTrasPaso.huella();
   }
 }
@@ -35,7 +36,7 @@ export class Reproductor {
   paso(): void {
     const k = this.grabacion.comandos[this.indice++];
     if (!k) return;
-    this.duelo.paso([expandir(k[0]), expandir(k[1])]);
+    this.duelo.paso(k.map(expandir));
     const esperada = this.grabacion.huellas[this.duelo.tick];
     if (esperada && esperada !== this.duelo.huella()) this.divergencias.push(this.duelo.tick);
   }

@@ -7,9 +7,12 @@
   import { TINTURAS, PARTICIONES, PIEZAS as PIEZAS_H, FIGURAS, CASAS, blasonASvg, blasonar, reglaDeTinturas } from '../heraldica/heraldica.ts';
   import { guardarCaballero, borrarCaballero, listarGuardados, idNuevo, MAX_GUARDADOS } from '../characters/almacen.ts';
   import { definicionDeCarta } from '../characters/carta.ts';
+  import { armaDe } from '../characters/equipo.ts';
+  import { ARMAS, ARMAS_DEMO, golpeDe } from '../combat/datos.ts';
+  import { HOJAS, GUARDAS, POMOS, generarArma, recetaDe } from '../armas/generador.ts';
 
   let def = $state<DefinicionCaballero>(structuredClone($state.snapshot(ui.armeria.editando) ?? PREDISENADOS.brigantina!) as DefinicionCaballero);
-  let pestana = $state<'equipo' | 'acabados' | 'heraldica' | 'rostro'>('equipo');
+  let pestana = $state<'equipo' | 'armas' | 'acabados' | 'heraldica' | 'rostro'>('equipo');
   let correcciones = $state<Correccion[]>([]);
   let modoHeraldista = $state(true);
   let arrastrando = $state(false);
@@ -27,6 +30,14 @@
   const avisosHeraldica = $derived(modoHeraldista ? reglaDeTinturas(def.heraldica) : []);
   const svgBlason = $derived(blasonASvg(def.heraldica, 'escudo', 150));
   const esPrediseñado = $derived(def.id in PREDISENADOS);
+  // Armas (F6): la principal y su hechura; el generador da el peso y el equilibrio reales.
+  const arma = $derived(armaDe(def));
+  const datosArma = $derived(ARMAS[arma.principal]!);
+  const generada = $derived(generarArma(arma.principal, { hoja: arma.hoja as never, guarda: arma.guarda as never, pomo: arma.pomo as never, variante: arma.variante }));
+  const recetaBase = $derived(recetaDe(arma.principal));
+  function cambiarArma(cambio: Partial<NonNullable<DefinicionCaballero['arma']>>) {
+    def.arma = { ...armaDe(def), ...cambio };
+  }
 
   $effect(() => {
     acciones.armeriaMostrar($state.snapshot(def) as DefinicionCaballero);
@@ -98,6 +109,7 @@
     </header>
     <nav>
       <button class:activa={pestana === 'equipo'} onclick={() => (pestana = 'equipo')}>Equipo</button>
+      <button class:activa={pestana === 'armas'} onclick={() => (pestana = 'armas')} data-pestana="armas">Armas</button>
       <button class:activa={pestana === 'acabados'} onclick={() => (pestana = 'acabados')}>Acabados</button>
       <button class:activa={pestana === 'heraldica'} onclick={() => (pestana = 'heraldica')}>Heráldica</button>
       <button class:activa={pestana === 'rostro'} onclick={() => (pestana = 'rostro')}>Rostro</button>
@@ -121,11 +133,58 @@
           <span>Escudo</span>
           <select bind:value={def.escudo}>
             <option value="ninguno">Sin escudo</option>
-            <option value="cometa">De cometa (a la espalda)</option>
-            <option value="heater">Triangular (a la espalda)</option>
-            <option value="broquel">Broquel (al cinto)</option>
+            <option value="cometa">De cometa</option>
+            <option value="heater">Triangular</option>
+            <option value="broquel">Broquel</option>
           </select>
         </label>
+        <p class="nota">Con un arma de una mano el escudo se embraza; con las de dos manos va a la espalda.</p>
+      {:else if pestana === 'armas'}
+        <label class="ranura">
+          <span>Arma principal</span>
+          <select value={arma.principal} onchange={(e) => cambiarArma({ principal: (e.currentTarget as HTMLSelectElement).value, hoja: undefined, guarda: undefined, pomo: undefined, variante: undefined })} data-armeria="arma">
+            {#each ARMAS_DEMO as id}<option value={id}>{ARMAS[id]!.nombre}</option>{/each}
+          </select>
+        </label>
+        <div class="ficha">
+          <div><span>Peso</span><b>{generada.masa.toFixed(2)} kg</b></div>
+          <div><span>Largo</span><b>{Math.round((datosArma.largoHoja + datosArma.largoMango) * 100)} cm</b></div>
+          <div><span>Equilibrio</span><b>{Math.round(generada.equilibrio * 100)} cm de la mano</b></div>
+          {#each Object.entries(datosArma.agarres) as [k, g]}
+            {@const c = golpeDe(datosArma, k, 'corte')}{@const e = golpeDe(datosArma, k, 'estocada')}
+            <div><span>{g.nombre}</span><b>{c.tipo} {Math.round(c.danio)} · {e.tipo} {Math.round(e.danio)}</b></div>
+          {/each}
+        </div>
+        {#if recetaBase.hoja}
+          <label class="ranura"><span>Hoja (tipología de Oakeshott)</span>
+            <select value={arma.hoja ?? recetaBase.hoja} onchange={(e) => cambiarArma({ hoja: (e.currentTarget as HTMLSelectElement).value })}>
+              {#each Object.entries(HOJAS) as [k, h]}<option value={k}>{h.nombre}</option>{/each}
+            </select>
+          </label>
+          <p class="nota">{HOJAS[(arma.hoja ?? recetaBase.hoja) as keyof typeof HOJAS]?.nota}</p>
+          <label class="ranura"><span>Guarda</span>
+            <select value={arma.guarda ?? recetaBase.guarda} onchange={(e) => cambiarArma({ guarda: (e.currentTarget as HTMLSelectElement).value })}>
+              {#each Object.entries(GUARDAS) as [k, n]}<option value={k}>{n}</option>{/each}
+            </select>
+          </label>
+          <label class="ranura"><span>Pomo</span>
+            <select value={arma.pomo ?? recetaBase.pomo} onchange={(e) => cambiarArma({ pomo: (e.currentTarget as HTMLSelectElement).value })}>
+              {#each Object.entries(POMOS) as [k, n]}<option value={k}>{n}</option>{/each}
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" checked={arma.adornosLaton} onchange={(e) => cambiarArma({ adornosLaton: (e.currentTarget as HTMLInputElement).checked })} /><span>Guarda y pomo de latón</span></label>
+        {/if}
+        {#if arma.principal === 'hacha_armas'}
+          <label class="ranura"><span>Cabeza</span>
+            <select value={arma.variante ?? 'martillo'} onchange={(e) => cambiarArma({ variante: (e.currentTarget as HTMLSelectElement).value === 'hacha' ? 'hacha' : undefined })}>
+              <option value="martillo">Martillo y pico (contundente)</option>
+              <option value="hacha">Hoja de hacha y pico (corte)</option>
+            </select>
+          </label>
+        {/if}
+        {#if arma.principal !== 'daga_rondel'}
+          <label class="check"><input type="checkbox" checked={arma.secundaria === 'daga_rondel'} onchange={(e) => cambiarArma({ secundaria: (e.currentTarget as HTMLInputElement).checked ? 'daga_rondel' : null })} /><span>Daga de rondel al cinto (X para sacarla)</span></label>
+        {/if}
       {:else if pestana === 'acabados'}
         <label><span>Acero</span>
           <select bind:value={def.acabados.acero}>{#each Object.entries(ACABADOS) as [k, a]}<option value={k}>{a.nombre}</option>{/each}</select>
@@ -337,4 +396,8 @@
     position: fixed; inset: 40px; border: 2px dashed var(--oro); border-radius: 8px; display: grid; place-items: center;
     font: 22px var(--serif); color: var(--tinta); background: rgba(10, 8, 6, 0.6); pointer-events: none;
   }
+  .ficha { display: grid; gap: 3px; margin: 4px 0 12px; padding: 10px 12px; background: rgba(0, 0, 0, 0.25); border: 1px solid #3d352a; border-radius: 3px; font-size: 12px; }
+  .ficha div { display: flex; justify-content: space-between; gap: 10px; }
+  .ficha span { color: var(--tinta-suave); }
+  .ficha b { font-weight: 500; color: var(--tinta); text-align: right; }
 </style>

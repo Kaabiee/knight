@@ -1,6 +1,6 @@
 import piezasJson from '../data/piezas.json';
 import reglasJson from '../data/reglas.json';
-import type { Armadura, Proteccion } from '../combat/datos.ts';
+import type { Armadura, Hueco, Proteccion } from '../combat/datos.ts';
 import type { Zona } from '../core/comandos.ts';
 import type { Proporciones } from './cuerpo.ts';
 import { CASAS, type Blason } from '../heraldica/heraldica.ts';
@@ -99,6 +99,36 @@ export interface DefinicionCaballero {
   escudo: Escudo;
   cuerpo: Proporciones;
   rostro: Rostro;
+  /** Armas (F6): la principal, la secundaria y la hechura de la hoja (Armería). Si falta, espada larga. */
+  arma?: ArmaCaballero;
+}
+
+export interface ArmaCaballero {
+  principal: string;
+  secundaria: string | null;
+  hoja?: string;
+  guarda?: string;
+  pomo?: string;
+  adornosLaton?: boolean;
+  variante?: string;
+}
+const ARMAS_VALIDAS = ['espada_armas', 'espada_larga', 'hacha_armas', 'maza', 'martillo', 'lanza', 'alabarda', 'daga_rondel'];
+const HOJAS_VALIDAS = ['X', 'XII', 'XIV', 'XV', 'XVIIIa', 'rondel'];
+const GUARDAS_VALIDAS = ['recta', 'curva', 'anillo', 'rondel'];
+const POMOS_VALIDOS = ['disco', 'rueda', 'pera', 'escudete', 'rondel'];
+
+/** Arma del caballero, validada (o la espada larga si no trae ninguna). */
+export function armaDe(d: Pick<DefinicionCaballero, 'arma'>): ArmaCaballero {
+  const a = d.arma;
+  const principal = a && ARMAS_VALIDAS.includes(a.principal) ? a.principal : 'espada_larga';
+  const de = <T extends string>(v: unknown, lista: string[]) => (typeof v === 'string' && lista.includes(v) ? (v as T) : undefined);
+  return {
+    principal,
+    secundaria: a?.secundaria === 'daga_rondel' && principal !== 'daga_rondel' ? 'daga_rondel' : null,
+    hoja: de(a?.hoja, HOJAS_VALIDAS), guarda: de(a?.guarda, GUARDAS_VALIDAS), pomo: de(a?.pomo, POMOS_VALIDOS),
+    adornosLaton: !!a?.adornosLaton,
+    variante: principal === 'hacha_armas' && a?.variante === 'hacha' ? 'hacha' : undefined,
+  };
 }
 
 export const ROSTRO_BASE: Rostro = { base: 0, mandibula: 0, nariz: 0, cejas: 0, piel: 0.3, edad: 0.3, cicatriz: 'ninguna', pelo: 'corto', colorPelo: 'castano', barba: 'corta' };
@@ -277,12 +307,14 @@ export function armaduraDeEquipo(e: Equipo, nombre = 'Personalizada'): Armadura 
     for (const [z, p] of Object.entries(f.proteccion) as [Zona, Proteccion][]) capas[z].add(p);
   }
   const zonas = Object.fromEntries(ZONAS.map((z) => [z, ORDEN.filter((p) => capas[z].has(p))])) as Record<Zona, Proteccion[]>;
-  // Huecos de las placas (sección 10.7): sin gorjal queda el cuello entre el yelmo y el peto; sin
-  // hombreras, las axilas; sin escarcelas ni rodilleras, las ingles y las corvas.
-  const huecos: Zona[] = [];
-  if (zonas.torso[0] === 'placas' && zonas.cuello[0] !== 'placas') huecos.push('cuello');
-  if (e.brazos !== 'brazos_ninguno' && e.hombros === 'hombros_ninguno') huecos.push('brazos');
-  if (zonas.piernas[0] === 'placas' && (e.cintura !== 'escarcelas' || e.rodillas === 'rodillas_ninguna')) huecos.push('piernas');
+  // Huecos de las placas (sección 10.7): la rendija del yelmo cerrado, las axilas bajo las placas
+  // del brazo o del peto, las ingles y las corvas bajo las del muslo. Solo cuentan donde hay placas.
+  const huecos: Hueco[] = [];
+  const cerrado = e.yelmo === 'almete' || e.yelmo === 'gran_yelmo' || (e.yelmo === 'bacinete' && e.visera === 'visera_perro');
+  if (cerrado && zonas.cabeza[0] === 'placas') huecos.push('rendija');
+  if (zonas.brazos[0] === 'placas' || zonas.torso[0] === 'placas') huecos.push('axila');
+  if (zonas.piernas[0] === 'placas' || zonas.torso[0] === 'placas') huecos.push('ingle');
+  if (zonas.piernas[0] === 'placas') huecos.push('corva');
   return { nombre, peso: Math.round(peso * 10) / 10, zonas, huecos };
 }
 
@@ -347,5 +379,6 @@ export function sanearDefinicion(x: unknown): DefinicionCaballero | null {
       tipo: d.cuerpo?.tipo === 'femenino' ? 'femenino' : 'masculino',
     },
     rostro: { ...ROSTRO_BASE, ...(d.rostro ?? {}), base: Math.round(num(d.rostro?.base, 0, 11, 0)) },
+    ...(d.arma ? { arma: armaDe(d) } : {}),
   };
 }

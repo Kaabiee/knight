@@ -2,12 +2,14 @@ import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { PipelineRender, type Calidad } from '../render/pipeline.ts';
 import { cargarEntorno } from '../render/renderer.ts';
-import { asegurarAtributosHorneado } from '../render/materiales.ts';
+import { METALES, asegurarAtributosHorneado, crearMaterialMetal } from '../render/materiales.ts';
+import { fundirPorMaterial, generarArma, type RecetaArma } from '../armas/generador.ts';
+import { ARMAS } from '../combat/datos.ts';
 import { crearMaterialLadrillo, crearMaterialMadera, crearMaterialTravertino, crearMaterialFuego } from '../world/materiales-arena.ts';
 import { Caballero } from '../characters/caballero.ts';
 import { Animador } from '../animation/animador.ts';
 import type { PiezaCargada } from '../characters/cargar-armadura.ts';
-import type { DefinicionCaballero } from '../characters/equipo.ts';
+import { armaDe, type DefinicionCaballero } from '../characters/equipo.ts';
 
 export type Enfoque = 'completo' | 'cabeza' | 'torso' | 'brazos' | 'piernas' | 'pies' | 'espalda';
 const ENFOQUES: Record<Enfoque, { mira: number; dist: number; giro: number; alto: number }> = {
@@ -160,26 +162,43 @@ export class Armeria {
     e.add(recorte, recorte.target);
   }
 
+  private matsArma: Record<string, THREE.Material> | null = null;
+  private claveArma = '';
+  private claseArma = 'dos_manos';
+  private conHoja = true;
+
   private construirEspada(): void {
-    const acero = new THREE.MeshPhysicalNodeMaterial({ color: 0x8a8a90, metalness: 1, roughness: 0.25 });
-    const oscuro = new THREE.MeshStandardNodeMaterial({ color: 0x2b2420, roughness: 0.7 });
-    const L = 0.95;
-    const hoja = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.022, L, 4, 1).scale(1, 1, 0.22).rotateY(Math.PI / 4), acero);
-    hoja.position.y = 0.06 + L / 2;
-    const cruz = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.018, 0.02), acero);
-    cruz.position.y = 0.05;
-    const mango = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.24, 8), oscuro);
-    mango.position.y = 0.05 - 0.12;
-    const pomo = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 8), acero);
-    pomo.position.y = 0.05 - 0.24;
-    for (const o of [hoja, cruz, mango, pomo]) { o.castShadow = true; this.espada.add(o); }
     this.escena.add(this.espada);
+  }
+
+  /** El arma de la definición, hecha con el generador (F6); se rehace solo si cambia. */
+  private ponerArma(d: DefinicionCaballero): void {
+    const a = armaDe(d);
+    const receta: RecetaArma = { hoja: a.hoja as RecetaArma['hoja'], guarda: a.guarda as RecetaArma['guarda'], pomo: a.pomo as RecetaArma['pomo'], adornosLaton: a.adornosLaton, variante: a.variante };
+    const clave = `${a.principal}:${JSON.stringify(receta)}`;
+    if (clave === this.claveArma) return;
+    this.claveArma = clave;
+    this.matsArma ??= {
+      acero: crearMaterialMetal({ ...METALES.acero, color: METALES.acero.color.clone(), pulido: 0.35, rayado: 0.7 }).material,
+      laton: crearMaterialMetal({ ...METALES.laton, color: METALES.laton.color.clone() }, true).material,
+      cuero: new THREE.MeshStandardNodeMaterial({ color: 0x2b1a10, roughness: 0.75 }),
+      madera: new THREE.MeshStandardNodeMaterial({ color: 0x5a4028, roughness: 0.7 }),
+    };
+    this.espada.clear();
+    for (const [mat, geo] of fundirPorMaterial(generarArma(a.principal, receta).partes)) {
+      const m = new THREE.Mesh(asegurarAtributosHorneado(geo), this.matsArma[mat]);
+      m.castShadow = true;
+      this.espada.add(m);
+    }
+    this.claseArma = ARMAS[a.principal]?.clase ?? 'dos_manos';
+    this.conHoja = !!ARMAS[a.principal]?.receta?.hoja;
   }
 
   /** Cambia el caballero de la peana. Devuelve lo que tardó en construirse (ms). */
   mostrar(d: DefinicionCaballero): number {
     if (this.caballero) this.caballero.liberar();
     this.caballero = new Caballero({ definicion: d, bacinete: this.bacinete });
+    this.ponerArma(d);
     this.animador = new Animador(this.caballero);
     this.escena.add(this.caballero.grupo);
     return this.caballero.msConstruccion;
@@ -220,17 +239,27 @@ export class Armeria {
     this.peana.rotation.y = yaw;
     const c = this.caballero, a = this.animador;
     if (c && a) {
-      // Espada clavada delante, con las dos manos en el pomo: la pose de descanso del caballero.
+      // Pose de descanso: la espada clavada delante con las manos en el pomo; el arma de asta o la
+      // maza, en pie a su derecha con la cabeza arriba.
       const s = c.proporciones.altura / 1.78;
       const adelante = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-      const cruz = new THREE.Vector3(0, PEANA + 0.98 * s, 0).addScaledVector(adelante, 0.34 * s);
-      const punta = cruz.clone().add(new THREE.Vector3(0, -0.98, 0)).addScaledVector(adelante, 0.06);
+      const derecha = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+      let cruz: THREE.Vector3, punta: THREE.Vector3;
+      if (this.conHoja) {
+        cruz = new THREE.Vector3(0, PEANA + 0.98 * s, 0).addScaledVector(adelante, 0.34 * s);
+        punta = cruz.clone().add(new THREE.Vector3(0, -0.98, 0)).addScaledVector(adelante, 0.06);
+      } else {
+        cruz = new THREE.Vector3(0, PEANA + 1.05 * s, 0).addScaledVector(adelante, 0.22 * s).addScaledVector(derecha, 0.3 * s);
+        punta = cruz.clone().add(new THREE.Vector3(0, 1, 0)).addScaledVector(adelante, 0.05);
+      }
       a.actualizar({
         pos: new THREE.Vector3(0, PEANA, 0), yaw, velLocal: { x: 0, z: 0 }, estado: 'guardia', t: 0, cruz, punta, patada: 0,
         mirar: new THREE.Vector3(this.camara.position.x, PEANA + 1.62 * s, this.camara.position.z), caida: 0, primeraPersona: false,
+        clase: this.conHoja ? 'dos_manos' : this.claseArma === 'asta' ? 'asta' : 'una_mano',
       }, dt);
-      this.espada.position.copy(cruz);
-      this.espada.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), punta.clone().sub(cruz).normalize());
+      const dir = punta.clone().sub(cruz).normalize();
+      this.espada.position.copy(cruz).addScaledVector(dir, -0.06);
+      this.espada.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
     }
     for (let i = 0; i < this.luces.length; i++) {
       const p = 0.85 + 0.15 * Math.sin(this.tiempo * 11 + i * 3) * Math.sin(this.tiempo * 7.3 + i);

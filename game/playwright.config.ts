@@ -17,6 +17,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   projects: [
+    { name: 'modos', testMatch: /modos\.spec\.ts/, use: { ...navegador, baseURL: 'http://localhost:5199' }, timeout: 200_000 },
     { name: 'humo', testMatch: /humo\.spec\.ts/, use: { ...navegador, baseURL: 'http://localhost:5199' }, timeout: 120_000 },
     { name: 'rendimiento', testMatch: /rendimiento\.spec\.ts/, use: { ...navegador, baseURL: 'http://localhost:5199' }, timeout: 300_000 },
     { name: 'presupuestos', testMatch: /presupuestos\.spec\.ts/, use: { ...navegador, baseURL: 'http://localhost:4199' }, timeout: 180_000 },

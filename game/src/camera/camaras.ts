@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { Vec3 } from '../core/eventos.ts';
 
-export type ModoCamara = 'primera' | 'tercera' | 'libre' | 'espectador';
+export type ModoCamara = 'primera' | 'tercera' | 'libre' | 'espectador' | 'cine';
 
 /**
  * Cámaras de primera y tercera persona (sección 10.10), libre (depuración) y de espectador.
@@ -14,6 +14,9 @@ export class Camaras {
   fovPrimera = 82;
   fovTercera = 62;
   sacudidas = true;
+  /** Distancia de la tercera persona (más lejos en los modos por equipos, para ver a los aliados). */
+  distancia = 2.7;
+  private cineAng = 0;
   private sacudida = 0;
   private libre = { pos: new THREE.Vector3(0, 6, 12), yaw: 0, pitch: -0.4 };
   private suaveHombro = 1;
@@ -21,6 +24,12 @@ export class Camaras {
 
   constructor(aspecto: number) {
     this.camara = new THREE.PerspectiveCamera(this.fovTercera, aspecto, 0.04, 400);
+  }
+
+  /** Empieza un plano de cine (remate). */
+  empezarCine(): void {
+    this.cineAng = 0;
+    this.modo = 'cine';
   }
 
   sacudir(fuerza: number): void {
@@ -51,7 +60,7 @@ export class Camaras {
       c.rotation.set(pitch, yaw, 0, 'YXZ');
     } else if (this.modo === 'tercera') {
       c.fov = this.fovTercera;
-      const dist = 2.7;
+      const dist = this.distancia;
       const dir = new THREE.Vector3(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
       const derecha = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
       const centro = new THREE.Vector3(pos.x, 1.7, pos.z);
@@ -59,6 +68,16 @@ export class Camaras {
       c.position.y = Math.max(0.35, c.position.y + 0.15);
       // Converge a unos 2 m por delante: el rival queda en el centro y tu caballero, a un lado.
       c.lookAt(centro.x + dir.x * 2.2, centro.y + dir.y * 2.2 - 0.15, centro.z + dir.z * 2.2);
+    } else if (this.modo === 'cine') {
+      // Remate (provisional): cámara baja que gira despacio alrededor de los dos, con teleobjetivo.
+      c.fov = 34;
+      this.cineAng += dt * 0.35;
+      const o = objetivo ?? pos;
+      const cx = (pos.x + o.x) / 2, cz = (pos.z + o.z) / 2;
+      const base = Math.atan2(o.z - pos.z, o.x - pos.x) + Math.PI / 2;
+      const r = 3.6;
+      c.position.set(cx + Math.cos(base + this.cineAng) * r, 0.75, cz + Math.sin(base + this.cineAng) * r);
+      c.lookAt(cx, 1.0, cz);
     } else if (this.modo === 'libre') {
       c.fov = 70;
       c.position.copy(this.libre.pos);

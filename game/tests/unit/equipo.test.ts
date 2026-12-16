@@ -77,10 +77,12 @@ describe('armadura en el combate y datos honestos', () => {
     expect(milanes.zonas.torso[0]).toBe('placas');
   });
 
-  test('sin gorjal queda un hueco en el cuello bajo el peto', () => {
-    const a = armaduraDeEquipo({ ...PREDISENADOS.milanes!.equipo, yelmo: 'bacinete', cuello: 'camal' });
-    expect(a.huecos).toContain('cuello');
-    expect(armaduraDeEquipo(PREDISENADOS.milanes!.equipo).huecos).not.toContain('cuello');
+  test('los huecos de las placas: rendija con el yelmo cerrado, axilas, ingles y corvas', () => {
+    const milanes = armaduraDeEquipo(PREDISENADOS.milanes!.equipo);
+    expect(milanes.huecos).toEqual(expect.arrayContaining(['rendija', 'axila', 'ingle', 'corva']));
+    // Con un yelmo abierto no hay rendija; sin placas no hay huecos que buscar.
+    expect(armaduraDeEquipo({ ...PREDISENADOS.milanes!.equipo, yelmo: 'capelina', cuello: 'camal' }).huecos).not.toContain('rendija');
+    expect(armaduraDeEquipo(PREDISENADOS.normando!.equipo).huecos).toEqual([]);
   });
 
   test('el peso es la suma de las fichas y los datos están en rango', () => {

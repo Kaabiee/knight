@@ -1,16 +1,485 @@
 {
+  "_nota": "Las 8 armas de la demo (sección 9). Medidas en metros y kg reales. largoHoja: desde la mano delantera hasta la punta; largoMango: de la mano hacia atrás (empuñadura o asta). cabeza: fracción de la hoja (desde la punta) que hace el daño completo en las armas de cabeza; el resto es asta (golpe débil). Cada agarre cambia el tipo y el daño de los golpes laterales (corte) y de la estocada. El combate se equilibra aquí, sin tocar código.",
+  "espada_armas": {
+    "nombre": "Espada de armas",
+    "clase": "una_mano",
+    "peso": 1.1,
+    "largoHoja": 0.78,
+    "largoMango": 0.13,
+    "cabeza": 1,
+    "precision": 2.0,
+    "desarme": 0.06,
+    "empujeBloqueo": 0.45,
+    "costeBloqueoRival": 1,
+    "agarres": {
+      "normal": {
+        "nombre": "Normal",
+        "corte": {
+          "tipo": "corte",
+          "danio": 22.8
+        },
+        "estocada": {
+          "tipo": "estocada",
+          "danio": 29.1
+        }
+      }
+    },
+    "tiempos": {
+      "corte": {
+        "preparacion": 25,
+        "golpe": 8,
+        "recuperacion": 18
+      },
+      "estocada": {
+        "preparacion": 20,
+        "golpe": 6,
+        "recuperacion": 19
+      }
+    },
+    "estamina": {
+      "corte": 11,
+      "estocada": 9
+    },
+    "receta": {
+      "hoja": "XIV",
+      "guarda": "recta",
+      "pomo": "rueda"
+    }
+  },
   "espada_larga": {
     "nombre": "Espada larga",
-    "clase": "espada_larga",
+    "clase": "dos_manos",
     "peso": 1.5,
     "largoHoja": 0.95,
     "largoMango": 0.25,
-    "danio": { "corte": 34, "estocada": 30, "contundente": 12 },
-    "tiempos": {
-      "corte": { "preparacion": 24, "golpe": 9, "recuperacion": 20 },
-      "estocada": { "preparacion": 20, "golpe": 7, "recuperacion": 22 }
+    "cabeza": 1,
+    "precision": 0.84,
+    "desarme": 0.11,
+    "empujeBloqueo": 0.5,
+    "costeBloqueoRival": 1,
+    "agarres": {
+      "normal": {
+        "nombre": "Normal",
+        "corte": {
+          "tipo": "corte",
+          "danio": 20.4
+        },
+        "estocada": {
+          "tipo": "estocada",
+          "danio": 23.7
+        }
+      },
+      "media": {
+        "nombre": "Media espada",
+        "corte": {
+          "tipo": "corte",
+          "danio": 14.3
+        },
+        "estocada": {
+          "tipo": "estocada",
+          "danio": 24.1
+        },
+        "alcance": -0.38,
+        "precision": 2.3,
+        "tiempo": 0.85
+      },
+      "pomo": {
+        "nombre": "Golpe de pomo",
+        "corte": {
+          "tipo": "contundente",
+          "danio": 16.3
+        },
+        "estocada": {
+          "tipo": "contundente",
+          "danio": 11
+        },
+        "alcance": -0.55,
+        "tiempo": 1.3,
+        "aturde": true
+      }
     },
-    "estamina": { "corte": 14, "estocada": 12 },
-    "empujeBloqueo": 0.5
+    "tiempos": {
+      "corte": {
+        "preparacion": 24,
+        "golpe": 9,
+        "recuperacion": 20
+      },
+      "estocada": {
+        "preparacion": 20,
+        "golpe": 7,
+        "recuperacion": 22
+      }
+    },
+    "estamina": {
+      "corte": 14,
+      "estocada": 12
+    },
+    "receta": {
+      "hoja": "XVIIIa",
+      "guarda": "recta",
+      "pomo": "pera"
+    }
+  },
+  "hacha_armas": {
+    "nombre": "Hacha de armas",
+    "clase": "asta",
+    "peso": 2.5,
+    "largoHoja": 1.12,
+    "largoMango": 0.48,
+    "cabeza": 0.24,
+    "precision": 1.12,
+    "desarme": 0.125,
+    "empujeBloqueo": 0.85,
+    "costeBloqueoRival": 1.35,
+    "agarres": {
+      "normal": {
+        "nombre": "Martillo",
+        "corte": {
+          "tipo": "contundente",
+          "danio": 26.5
+        },
+        "estocada": {
+          "tipo": "estocada",
+          "danio": 29.1
+        },
+        "aturde": true
+      },
+      "pico": {
+        "nombre": "Pico",
+        "corte": {
+          "tipo": "perforante",
+          "danio": 33.7
+        },
+        "estocada": {
+          "tipo": "estocada",
+          "danio": 29.1
+        }
+      }
+    },
+    "variantes": {
+      "hacha": {
+        "nombre": "Hoja de hacha",
+        "normal": {
+          "nombre": "Hacha",
+          "corte": {
+            "tipo": "corte",
+            "danio": 44
+          }
+        }
+      }
+    },
+    "tiempos": {
+      "corte": {
+        "preparacion": 27,
+        "golpe": 10,
+        "recuperacion": 26
+      },
+      "estocada": {
+        "preparacion": 19,
+        "golpe": 8,
+        "recuperacion": 24
+      }
+    },
+    "estamina": {
+      "corte": 18,
+      "estocada": 12
+    },
+    "receta": {
+      "cabeza": "hacha_armas",
+      "asta": 1.6
+    }
+  },
+  "maza": {
+    "nombre": "Maza de pestañas",
+    "clase": "una_mano",
+    "peso": 1.5,
+    "largoHoja": 0.52,
+    "largoMango": 0.14,
+    "cabeza": 0.32,
+    "precision": 0.8,
+    "desarme": 0.04,
+    "empujeBloqueo": 0.8,
+    "costeBloqueoRival": 1.8,
+    "agarres": {
+      "normal": {
+        "nombre": "Normal",
+        "corte": {
+          "tipo": "contundente",
+          "danio": 22.7
+        },
+        "estocada": {
+          "tipo": "contundente",
+          "danio": 14.2
+        },
+        "aturde": true
+      }
+    },
+    "tiempos": {
+      "corte": {
+        "preparacion": 20,
+        "golpe": 8,
+        "recuperacion": 20
+      },
+      "estocada": {
+        "preparacion": 16,
+        "golpe": 6,
+        "recuperacion": 18
+      }
+    },
+    "estamina": {
+      "corte": 13,
+      "estocada": 9
+    },
+    "receta": {
+      "cabeza": "maza",
+      "asta": 0.66
+    }
+  },
+  "martillo": {
+    "nombre": "Martillo de caballero",
+    "clase": "una_mano",
+    "peso": 1.3,
+    "largoHoja": 0.56,
+    "largoMango": 0.14,
+    "cabeza": 0.22,
+    "precision": 0.8,
+    "desarme": 0.04,
+    "empujeBloqueo": 0.6,
+    "costeBloqueoRival": 1.3,
+    "agarres": {
+      "normal": {
+        "nombre": "Martillo",
+        "corte": {
+          "tipo": "contundente",
+          "danio": 25.5
+        },
+        "estocada": {
+          "tipo": "estocada",
+          "danio": 16.2
+        },
+        "aturde": true
+      },
+      "pico": {
+        "nombre": "Pico",
+        "corte": {
+          "tipo": "perforante",
+          "danio": 31.4
+        },
+        "estocada": {
+          "tipo": "estocada",
+          "danio": 16.2
+        }
+      }
+    },
+    "tiempos": {
+      "corte": {
+        "preparacion": 18,
+        "golpe": 7,
+        "recuperacion": 16
+      },
+      "estocada": {
+        "preparacion": 15,
+        "golpe": 6,
+        "recuperacion": 16
+      }
+    },
+    "estamina": {
+      "corte": 11,
+      "estocada": 8
+    },
+    "receta": {
+      "cabeza": "martillo",
+      "asta": 0.7
+    }
+  },
+  "lanza": {
+    "nombre": "Lanza",
+    "clase": "asta",
+    "peso": 2,
+    "largoHoja": 1.65,
+    "largoMango": 0.6,
+    "cabeza": 0.14,
+    "precision": 3,
+    "desarme": 0.05,
+    "empujeBloqueo": 0.55,
+    "costeBloqueoRival": 0.9,
+    "agarres": {
+      "normal": {
+        "nombre": "Normal",
+        "corte": {
+          "tipo": "contundente",
+          "danio": 10.8
+        },
+        "estocada": {
+          "tipo": "estocada",
+          "danio": 17.8
+        }
+      }
+    },
+    "tiempos": {
+      "corte": {
+        "preparacion": 22,
+        "golpe": 8,
+        "recuperacion": 20
+      },
+      "estocada": {
+        "preparacion": 15,
+        "golpe": 6,
+        "recuperacion": 22
+      }
+    },
+    "estamina": {
+      "corte": 12,
+      "estocada": 11
+    },
+    "receta": {
+      "cabeza": "lanza",
+      "asta": 2.25
+    }
+  },
+  "alabarda": {
+    "nombre": "Alabarda",
+    "clase": "asta",
+    "peso": 3,
+    "largoHoja": 1.45,
+    "largoMango": 0.55,
+    "cabeza": 0.22,
+    "precision": 1.5,
+    "desarme": 0.15,
+    "empujeBloqueo": 0.95,
+    "costeBloqueoRival": 1.4,
+    "agarres": {
+      "normal": {
+        "nombre": "Hacha",
+        "corte": {
+          "tipo": "corte",
+          "danio": 41.9
+        },
+        "estocada": {
+          "tipo": "estocada",
+          "danio": 30.5
+        }
+      },
+      "pico": {
+        "nombre": "Pico y gancho",
+        "corte": {
+          "tipo": "perforante",
+          "danio": 34.2
+        },
+        "estocada": {
+          "tipo": "estocada",
+          "danio": 30.5
+        },
+        "gancho": true
+      }
+    },
+    "tiempos": {
+      "corte": {
+        "preparacion": 25,
+        "golpe": 10,
+        "recuperacion": 23
+      },
+      "estocada": {
+        "preparacion": 20,
+        "golpe": 8,
+        "recuperacion": 22
+      }
+    },
+    "estamina": {
+      "corte": 20,
+      "estocada": 14
+    },
+    "receta": {
+      "cabeza": "alabarda",
+      "asta": 2
+    }
+  },
+  "daga_rondel": {
+    "nombre": "Daga de rondel",
+    "clase": "daga",
+    "peso": 0.4,
+    "largoHoja": 0.3,
+    "largoMango": 0.11,
+    "cabeza": 1,
+    "precision": 2.63,
+    "desarme": 0.025,
+    "empujeBloqueo": 0.25,
+    "costeBloqueoRival": 0.7,
+    "agarres": {
+      "normal": {
+        "nombre": "Normal",
+        "corte": {
+          "tipo": "corte",
+          "danio": 8.5
+        },
+        "estocada": {
+          "tipo": "estocada",
+          "danio": 14.2
+        }
+      }
+    },
+    "tiempos": {
+      "corte": {
+        "preparacion": 13,
+        "golpe": 5,
+        "recuperacion": 12
+      },
+      "estocada": {
+        "preparacion": 13,
+        "golpe": 5,
+        "recuperacion": 12
+      }
+    },
+    "estamina": {
+      "corte": 6,
+      "estocada": 6
+    },
+    "receta": {
+      "hoja": "rondel",
+      "guarda": "rondel",
+      "pomo": "rondel"
+    }
+  },
+  "punos": {
+    "nombre": "Puños",
+    "clase": "daga",
+    "peso": 0,
+    "largoHoja": 0.06,
+    "largoMango": 0.02,
+    "cabeza": 1,
+    "precision": 1,
+    "desarme": 0,
+    "empujeBloqueo": 0.1,
+    "costeBloqueoRival": 0.5,
+    "oculta": true,
+    "agarres": {
+      "normal": {
+        "nombre": "Normal",
+        "corte": {
+          "tipo": "contundente",
+          "danio": 6
+        },
+        "estocada": {
+          "tipo": "contundente",
+          "danio": 5
+        }
+      }
+    },
+    "tiempos": {
+      "corte": {
+        "preparacion": 12,
+        "golpe": 5,
+        "recuperacion": 12
+      },
+      "estocada": {
+        "preparacion": 10,
+        "golpe": 5,
+        "recuperacion": 12
+      }
+    },
+    "estamina": {
+      "corte": 6,
+      "estocada": 5
+    }
   }
 }

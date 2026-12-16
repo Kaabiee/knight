@@ -1,0 +1,52 @@
+{
+  "_nota": "Escudos de la demo (sección 9). Solo se usan en combate con armas de una mano o daga; con armas de dos manos o de asta van colgados a la espalda. anguloExtra: grados que se suman al ángulo de bloqueo. costeBloqueo: multiplicador de la estamina gastada al bloquear. ventanaParadaExtra: pasos que se suman a la ventana de parada. cubre: zonas que el escudo tapa solo, sin bloquear, contra golpes que llegan por el lado del escudo (izquierda).",
+  "cometa": {
+    "nombre": "Cometa",
+    "peso": 4.5,
+    "anguloExtra": 40,
+    "costeBloqueo": 0.65,
+    "ventanaParadaExtra": 0,
+    "cubre": [
+      "torso",
+      "brazos",
+      "piernas"
+    ],
+    "probCubrir": 0.3,
+    "golpe": {
+      "alcance": 1.3,
+      "danio": 6,
+      "estaminaRival": 26
+    }
+  },
+  "heater": {
+    "nombre": "Triangular",
+    "peso": 3.0,
+    "anguloExtra": 22,
+    "costeBloqueo": 0.78,
+    "ventanaParadaExtra": 1,
+    "cubre": [
+      "torso",
+      "brazos"
+    ],
+    "probCubrir": 0.15,
+    "golpe": {
+      "alcance": 1.3,
+      "danio": 6,
+      "estaminaRival": 24
+    }
+  },
+  "broquel": {
+    "nombre": "Broquel",
+    "peso": 1.0,
+    "anguloExtra": 0,
+    "costeBloqueo": 0.9,
+    "ventanaParadaExtra": 4,
+    "cubre": [],
+    "probCubrir": 0,
+    "golpe": {
+      "alcance": 1.2,
+      "danio": 7,
+      "estaminaRival": 22
+    }
+  }
+}
