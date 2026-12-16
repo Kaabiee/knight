@@ -4,9 +4,9 @@ Cada asset que no hacemos nosotros se anota aquí (regla de la sección 20 del p
 
 | Asset | Fuente | Autor | Licencia | Dónde se usa | Cómo se obtiene |
 |---|---|---|---|---|---|
-| HDRI `kloppenheim_06_puresky` (2K, .hdr) | [Poly Haven](https://polyhaven.com/a/kloppenheim_06_puresky) | Greg Zaal y Jarod Guest | CC0 | Escena de prueba (F0) y cielo del duelo | `npm run assets` (pesa 4 MB y se sube para que el juego arranque tras clonar) |
-| HDRI `studio_small_09` (1K, .hdr) | [Poly Haven](https://polyhaven.com/a/studio_small_09) | Sergej Majboroda | CC0 | Sala de inspección y captura del Taller | `npm run assets` |
-| HDRI `venice_sunset` (1K, .hdr) | [Poly Haven](https://polyhaven.com/a/venice_sunset) | Greg Zaal | CC0 | Rincón de la arena al atardecer (F2) y sala de inspección | `npm run assets` |
+| HDRI `kloppenheim_06_puresky` (2K, .hdr) | [Poly Haven](https://polyhaven.com/a/kloppenheim_06_puresky) | Greg Zaal y Jarod Guest | CC0 | Escena de prueba (F0) y cielo de mediodía de la arena (F4) | `npm run assets` (pesa 4 MB y se sube para que el juego arranque tras clonar) |
+| HDRI `studio_small_09` (1K, .hdr) | [Poly Haven](https://polyhaven.com/a/studio_small_09) | Sergej Majboroda | CC0 | Sala de inspección y captura del Taller; reflejos de la Armería (F5) | `npm run assets` |
+| HDRI `venice_sunset` (1K, .hdr) | [Poly Haven](https://polyhaven.com/a/venice_sunset) | Greg Zaal | CC0 | Rincón de la arena (F2), sala de inspección y cielo del atardecer de la arena (F4) | `npm run assets` |
 | Modelo `pose_landmarker_full.task` | [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) | Google | Apache-2.0 | Captura de movimiento del Taller (solo desarrollo, no se sube) | `npm run assets` |
 
 Todo el arte propio (bacinete, cuerpo de los caballeros, muro, materiales) sale de código del proyecto: no hay modelos ni texturas de terceros.

@@ -131,7 +131,10 @@ export function crearMaterialCuero(p: ParamsCuero): THREE.MeshPhysicalNodeMateri
   const curv = attribute<'float'>('curvatura', 'float');
   const arista = clamp(curv.mul(5).mul(p.desgaste), 0, 1);
   const variacion = mx_fractal_noise_float(pos.mul(8), 3, 2, 0.5).mul(0.15);
-  m.colorNode = mix(color(p.color), color(p.color).mul(1.6), arista).mul(float(1).add(variacion));
+  // Color en un uniforme: cambiar el tinte no recompila el shader (Armería).
+  const uColor: NodoF = uniform(p.color.clone());
+  m.userData.color = uColor;
+  m.colorNode = mix(vec3(uColor), vec3(uColor).mul(1.6), arista).mul(float(1).add(variacion));
   m.roughnessNode = clamp(float(0.62).sub(arista.mul(0.2)).add(grano.mul(0.1)), 0.2, 1);
   m.metalness = 0;
   m.sheen = 0.12;
@@ -150,11 +153,16 @@ export function crearMaterialTela(p: ParamsTela): THREE.MeshPhysicalNodeMaterial
   const hilos = pos.x.add(pos.y).mul(e).sin().abs().mul(pos.x.sub(pos.y).mul(e).sin().abs());
   // Acolchado: costuras verticales cada ~6 cm que hunden la tela.
   const costura = smoothstep(float(0.0), float(0.12), pos.x.mul(16.5).add(pos.z.mul(16.5)).sin().abs());
-  const altura = hilos.mul(0.15).add(costura.mul(p.acolchado));
+  const uAcolchado = uniform(p.acolchado);
+  const altura = hilos.mul(0.15).add(costura.mul(uAcolchado));
   m.normalNode = normalDesdeAltura(altura as NodoF, 0.004);
   const ocl = attribute<'float'>('oclusion', 'float');
   const variacion = mx_fractal_noise_float(pos.mul(5), 3, 2, 0.5).mul(0.12);
-  m.colorNode = color(p.color).mul(float(0.85).add(costura.mul(0.15)).add(variacion)).mul(mix(float(0.6), float(1), ocl));
+  // Color y acolchado en uniformes: cambiar el tinte no recompila el shader (Armería).
+  const uColor: NodoF = uniform(p.color.clone());
+  m.userData.color = uColor;
+  m.userData.acolchado = uAcolchado;
+  m.colorNode = vec3(uColor).mul(float(0.85).add(costura.mul(uAcolchado.mul(0.25))).add(variacion)).mul(mix(float(0.6), float(1), ocl));
   m.roughness = 0.85;
   m.metalness = 0;
   m.sheen = 0.45;

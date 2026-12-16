@@ -61,6 +61,11 @@ test('duelo IA contra IA: 60 s', async ({ page }) => {
   expect(r.fpsMedio).toBeGreaterThan(55);
 });
 
+test('la Gran Liza F4 con seis caballeros: 60 s', async ({ page }) => {
+  const r = await medir(page, '/?escena=arena&stats&sinpanel&vista=caballeros', 'Gran Liza con 6 caballeros y público (F4–F5)');
+  expect(r.fpsMedio).toBeGreaterThan(50);
+});
+
 test('rincón de la arena F2: 60 s', async ({ page }) => {
   const r = await medir(page, '/?escena=rincon&stats&girar&sinpanel', 'Rincón con bacinete (F2)');
   expect(r.fpsMedio).toBeGreaterThan(50);

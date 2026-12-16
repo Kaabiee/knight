@@ -8,6 +8,20 @@ const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 export interface PiezaCargada { raiz: THREE.Group; moviles: Record<string, THREE.Group> }
 
+/** Copia de una pieza cargada con los materiales de otro juego (otro acabado del acero). */
+export function clonarConMateriales(p: PiezaCargada, mats: MaterialesArmadura): PiezaCargada {
+  const raiz = p.raiz.clone(true);
+  raiz.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const ud = m.userData as { material?: string; agujeros?: Agujeros };
+    m.material = mats.obtener(ud.material ?? 'acero', ud.agujeros);
+  });
+  const moviles: Record<string, THREE.Group> = {};
+  for (const n of Object.keys(p.moviles)) { const g = raiz.getObjectByName(n); if (g) moviles[n] = g as THREE.Group; }
+  return { raiz, moviles };
+}
+
 /**
  * Carga una pieza exportada por el Taller y le pone los materiales procedurales del juego.
  * Las partes con `extras.grupo` (la visera) quedan en su propio grupo, colgadas de su pivote.
@@ -36,6 +50,7 @@ export async function cargarArmadura(url: string, mats: MaterialesArmadura): Pro
     const ud = m.userData as { material?: string; grupo?: string | null; agujeros?: Agujeros | null };
     const malla = new THREE.Mesh(g, mats.obtener(ud.material ?? 'acero', ud.agujeros ?? undefined));
     malla.name = m.name;
+    malla.userData = { material: ud.material ?? 'acero', agujeros: ud.agujeros ?? undefined };
     malla.castShadow = malla.receiveShadow = true;
     if (ud.grupo) {
       let grupo = moviles[ud.grupo];

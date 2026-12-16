@@ -3,7 +3,8 @@ import type { Vec3 } from '../core/eventos.ts';
 import { difAngulo, lerp, lerpV, localAMundo } from '../core/matematica.ts';
 import { zonasMundo, type Luchador } from '../combat/luchador.ts';
 import { LIZA, type Duelo } from '../modes/duelo.ts';
-import { Caballero, atuendoDeArmadura } from '../characters/caballero.ts';
+import { Caballero } from '../characters/caballero.ts';
+import { definicionDeClave } from '../characters/equipo.ts';
 import { Animador } from '../animation/animador.ts';
 import { Ragdoll } from '../animation/ragdoll.ts';
 import type { MaterialesArmadura } from '../characters/materiales-armadura.ts';
@@ -76,14 +77,13 @@ export class VistaDuelo {
   }
 
   private construirLiza(): void {
-    const arena = new THREE.Mesh(new THREE.CircleGeometry(40, 96), new THREE.MeshStandardMaterial({ color: 0x9a8a6e, roughness: 0.95 }));
-    arena.rotation.x = -Math.PI / 2;
-    arena.receiveShadow = true;
-    this.grupo.add(arena);
-    // Arena más clara dentro de la liza para leer bien los límites.
+    // El ruedo lo pone la Gran Liza (F4); aquí, la arena algo más clara dentro de la liza para leer los límites.
     const geoInterior = new THREE.CircleGeometry(1, 96);
     geoInterior.scale(LIZA.semiEjeX, LIZA.semiEjeZ, 1);
-    const interior = new THREE.Mesh(asegurarAtributosHorneado(geoInterior), crearMaterialArena(new THREE.Color(0.5, 0.4, 0.28)));
+    const interior = new THREE.Mesh(asegurarAtributosHorneado(geoInterior), crearMaterialArena(new THREE.Color(0.52, 0.42, 0.29)));
+    interior.material.transparent = true;
+    interior.material.opacity = 0.55;
+    interior.material.depthWrite = false;
     interior.rotation.x = -Math.PI / 2;
     interior.position.y = 0.005;
     interior.receiveShadow = true;
@@ -114,12 +114,10 @@ export class VistaDuelo {
   }
 
   private construirManiqui(l: Luchador, color: number): Maniqui {
-    const caballero = new Caballero({
-      atuendo: atuendoDeArmadura(this.duelo.config.luchadores[l.id]!.armadura),
-      colorEquipo: new THREE.Color(color),
-      mats: this.recursos.mats,
-      bacinete: this.recursos.bacinete,
-    });
+    // (el color de equipo queda para los modos por equipos de F7; ahora distingue la heráldica)
+    void color;
+    const cfg = this.duelo.config.luchadores[l.id]!;
+    const caballero = new Caballero({ definicion: cfg.definicion ?? definicionDeClave(cfg.armadura), bacinete: this.recursos.bacinete });
     this.grupo.add(caballero.grupo);
     const oscuro = new THREE.MeshStandardMaterial({ color: 0x2b2420, roughness: 0.7, metalness: 0.2 });
     const sombra = (o: THREE.Mesh) => ((o.castShadow = true), (o.receiveShadow = true), o);

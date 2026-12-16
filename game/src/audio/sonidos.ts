@@ -166,4 +166,34 @@ export class Sonidos {
     const t = this.ctx.currentTime, d = this.salida(pos);
     this.golpeRuido(d, t, 0.18, 260, 0.7, 0.35, 'lowpass');
   }
+
+  private multitud: { g: GainNode; f1: BiquadFilterNode; f2: BiquadFilterNode } | null = null;
+
+  /**
+   * Murmullo del público (F4): ruido filtrado en dos bandas, como muchas voces lejanas. Con el ánimo
+   * (0–1) sube el volumen y se aclara (gritos). En F9 se cambia por grabaciones reales.
+   */
+  publico(animo: number): void {
+    const c = this.ctx;
+    if (!c) return;
+    if (!this.multitud) {
+      const s = c.createBufferSource();
+      s.buffer = this.ruido;
+      s.loop = true;
+      const f1 = c.createBiquadFilter();
+      f1.type = 'bandpass'; f1.frequency.value = 420; f1.Q.value = 0.6;
+      const f2 = c.createBiquadFilter();
+      f2.type = 'peaking'; f2.frequency.value = 1100; f2.Q.value = 1.2; f2.gain.value = 0;
+      const g = c.createGain();
+      g.gain.value = 0;
+      s.connect(f1).connect(f2).connect(g).connect(this.maestro);
+      s.start();
+      this.multitud = { g, f1, f2 };
+    }
+    const t = c.currentTime;
+    const m = this.multitud;
+    m.g.gain.setTargetAtTime(0.05 + animo * 0.42, t, 0.25);
+    m.f1.frequency.setTargetAtTime(380 + animo * 520, t, 0.3);
+    m.f2.gain.setTargetAtTime(animo * 9, t, 0.3);
+  }
 }

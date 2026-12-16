@@ -12,6 +12,11 @@ async function arrancar(): Promise<void> {
     await iniciarEscenaRincon(canvas);
     return;
   }
+  if (params.get('escena') === 'arena') {
+    const { iniciarEscenaArena } = await import('./render/escena-arena.ts');
+    await iniciarEscenaArena(canvas);
+    return;
+  }
   if (params.get('escena') === 'prueba') {
     const { iniciarEscenaPrueba } = await import('./render/escena-prueba.ts');
     await iniciarEscenaPrueba(canvas);

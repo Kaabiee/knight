@@ -11,7 +11,7 @@ describe('cuerpo procedural', () => {
     construirCapa(cp, reposo, p, { grosor: 0.012, largoFaldon: 0.62, mangas: 'muneca', piernas: true }, { torso: 3, brazos: 4, piernas: 5 });
     construirCapa(cp, reposo, p, { grosor: 0.04, largoFaldon: 0.4, mangas: 'ninguna', piernas: false }, { torso: 6, brazos: 6, piernas: 6 });
     construirAlmofar(cp, reposo, p, 7);
-    const g = cp.terminar();
+    const g = cp.terminar(false); // una pieza por grupo para poder mirar cada una
     const pos = g.getAttribute('position'), idx = g.index!.array;
     const w = g.getAttribute('skinWeight');
     for (let i = 0; i < w.count; i++) expect(w.getX(i) + w.getY(i) + w.getZ(i) + w.getW(i)).toBeCloseTo(1, 4);

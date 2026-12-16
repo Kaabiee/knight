@@ -14,3 +14,7 @@ Medición automática con Playwright y Brave (`npm run rendimiento`): 60 s por e
 | 2026-12-16 10:52 | F2/F3 | Duelo con caballeros (F3) (tras 20 min) | WebGPU | 60.0 | 53.4 | 19.0 | 11.80 | 111 | 39.120 | 71 MB |
 
 **Nota F2/F3:** tras 20 minutos la GPU de la Air tarda un 40 % más por el calor (8.5 → 11.8 ms en el duelo), pero los FPS no bajan. El rincón de F2 no llega aún a 60 FPS estables: el bacinete tiene 320 000 triángulos (detalle de inspección) y falta su nivel de detalle para el juego (F11).
+| 2026-12-16 14:52 | F5 | Esfera de acero (F0) | WebGPU | 60.0 | 53.4 | 19.3 | 7.22 | 32 | 142.640 | 60 MB |
+| 2026-12-16 14:54 | F5 | Gran Liza con 6 caballeros y público (F4–F5) | WebGPU | 60.0 | 52.7 | 19.1 | 7.13 | 221 | 1.409.560 | 73 MB |
+| 2026-12-16 14:55 | F5 | Rincón con bacinete (F2) | WebGPU | 60.0 | 50.3 | 31.3 | 9.06 | 52 | 364.514 | 460 MB |
+| 2026-12-16 14:57 | F5 | Duelo en la Gran Liza con público (F4–F5) | WebGPU | 60.0 | 52.9 | 50.0 | 16.53 | 124 | 955.388 | 94 MB |

@@ -8,8 +8,15 @@ import { Entrada } from '../core/entrada.ts';
 import type { EventoJuego } from '../core/eventos.ts';
 import { difAngulo, yawHacia } from '../core/matematica.ts';
 import { ASISTENCIA, PERFILES_IA } from '../combat/datos.ts';
-import { cargarEntorno, crearRenderer } from '../render/renderer.ts';
-import { PipelineRender, calidadInicial } from '../render/pipeline.ts';
+import { crearRenderer } from '../render/renderer.ts';
+import { PipelineRender, PRESETS, calidadInicial, type Calidad } from '../render/pipeline.ts';
+import type { Armeria, Enfoque } from './armeria.ts';
+import { listarGuardados, resolverDefinicion } from '../characters/almacen.ts';
+import { PREDISENADOS, armaduraDeEquipo, type DefinicionCaballero } from '../characters/equipo.ts';
+import { descargar } from '../camera/modo-foto.ts';
+import { Arena } from '../world/arena.ts';
+import { AMBIENTES, ControlAmbiente, type NombreAmbiente } from '../world/ambientes.ts';
+import { Huellas } from '../world/huellas.ts';
 import { MaterialesArmadura } from '../characters/materiales-armadura.ts';
 import { cargarArmadura, type PiezaCargada } from '../characters/cargar-armadura.ts';
 import { PanelDepuracion } from '../render/panel-depuracion.ts';
@@ -47,6 +54,14 @@ export class Partida {
   private semillaBase = (Date.now() >>> 0) % 1_000_000;
   private desuscribir: (() => void) | null = null;
   private ultimoComandoJugador: Comando = comandoVacio();
+  private arena!: Arena;
+  private ambiente!: ControlAmbiente;
+  private huellas = new Huellas();
+  private ambientePendiente: NombreAmbiente | null = null;
+  private armeria: Armeria | null = null;
+  private armeriaPendiente: DefinicionCaballero | null = null;
+  private calidad: Calidad = 'alta';
+  private canvas!: HTMLCanvasElement;
 
   async iniciar(canvas: HTMLCanvasElement): Promise<void> {
     const params = new URLSearchParams(location.search);
@@ -58,29 +73,35 @@ export class Partida {
       this.renderer.setSize(window.innerWidth, window.innerHeight, false);
       this.camaras.camara.aspect = window.innerWidth / window.innerHeight;
       this.camaras.camara.updateProjectionMatrix();
+      this.armeria?.ajustarTamano();
     });
     this.entrada = new Entrada(canvas);
     this.panel = new PanelDepuracion(this.renderer, lienzo.backend, lienzo.gpuTiempos);
     if (!params.has('stats')) this.panel.alternar();
 
     this.mats = new MaterialesArmadura();
-    const [, , bacinete] = await Promise.all([
+    const calidad = (this.calidad = calidadInicial(lienzo.backend));
+    this.canvas = canvas;
+    this.pipeline = new PipelineRender(this.renderer, this.escena, this.camaras.camara, calidad);
+    // La Gran Liza (F4): arena, público y ambiente (cielo, sol, niebla, fuegos, lluvia).
+    this.arena = new Arena({ publico: !params.has('sinpublico') });
+    this.escena.add(this.arena.grupo, this.huellas.malla);
+    this.ambiente = new ControlAmbiente({
+      renderer: this.renderer, escena: this.escena, arena: this.arena, pipeline: this.pipeline,
+      humedadArmaduras: [this.mats.acero.u.humedad], sombras: PRESETS[calidad].sombras * 2,
+    });
+    const pedido = params.get('ambiente') as NombreAmbiente | null;
+    if (pedido && AMBIENTES[pedido]) ui.opciones.ambiente = pedido;
+    const [, , bacinete, , guardados] = await Promise.all([
       iniciarFisica(),
-      cargarEntorno(this.renderer, this.escena, '/assets/hdri/kloppenheim_06_puresky_2k.hdr'),
+      this.ambiente.aplicar(ui.opciones.ambiente in AMBIENTES ? ui.opciones.ambiente as NombreAmbiente : 'atardecer'),
       cargarArmadura('/assets/armaduras/bacinete.glb', this.mats).catch(() => null),
+      this.arena.listo(),
+      listarGuardados(),
     ]);
     this.bacinete = bacinete;
-    this.renderer.toneMappingExposure = 0.85;
-    const sol = new THREE.DirectionalLight(0xfff0d8, 2.4);
-    sol.position.set(-9, 14, 6);
-    sol.castShadow = true;
-    sol.shadow.mapSize.set(2048, 2048);
-    Object.assign(sol.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 50 });
-    sol.shadow.bias = -0.0005;
-    sol.shadow.normalBias = 0.03;
-    this.escena.add(sol);
+    ui.caballeros = guardados;
 
-    this.pipeline = new PipelineRender(this.renderer, this.escena, this.camaras.camara, calidadInicial(lienzo.backend));
     this.pipeline.ajustes.vineta.value = 0.22;
     this.panel.ponerExtra('Calidad', this.pipeline.calidad);
     this.velocidad = Number(params.get('velocidad') ?? 1) || 1;
@@ -147,9 +168,35 @@ export class Partida {
       a.click();
       URL.revokeObjectURL(a.href);
     };
+    acciones.abrirArmeria = (id) => void this.abrirArmeria(id);
+    acciones.cerrarArmeria = () => {
+      this.armeria?.activar(false);
+      ui.pantalla = 'menu';
+    };
+    acciones.armeriaMostrar = (d) => { this.armeriaPendiente = d; };
+    acciones.armeriaEnfocar = (e) => this.armeria?.enfocar(e as Enfoque);
+    acciones.armeriaCarta = async (d) => {
+      if (!this.armeria) return;
+      const { crearCarta } = await import('../characters/carta.ts');
+      const retrato = await this.armeria.retrato();
+      const blob = await crearCarta(d, retrato as unknown as CanvasImageSource);
+      await descargar(`${d.nombre.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'caballero'}.png`, blob);
+    };
     acciones.escenaPrueba = () => {
       location.search = '?escena=prueba';
     };
+  }
+
+  private async abrirArmeria(id?: string): Promise<void> {
+    if (!this.armeria) {
+      const { Armeria } = await import('./armeria.ts');
+      this.armeria = new Armeria(this.renderer, this.calidad, this.bacinete, this.canvas);
+      await this.armeria.listo();
+    }
+    ui.armeria.editando = resolverDefinicion(id ?? ui.opciones.caballero, ui.caballeros);
+    this.armeria.enfocar('completo', true);
+    this.armeria.activar(true);
+    ui.pantalla = 'armeria';
   }
 
   private configurarTeclas(): void {
@@ -218,12 +265,21 @@ export class Partida {
   private configDuelo(modo: ModoPartida): ConfigDuelo {
     const o = ui.opciones;
     const semilla = (this.semillaBase = (this.semillaBase * 1103515245 + 12345) >>> 0);
-    const rival = NOMBRES_IA[semilla % NOMBRES_IA.length]!;
+    const nombreIA = NOMBRES_IA[semilla % NOMBRES_IA.length]!;
+    // Caballeros de la Armería (F5): el del jugador y el rival (al azar entre los prediseñados).
+    const pred = Object.keys(PREDISENADOS);
+    const yo = resolverDefinicion(modo === 'duelo' ? o.caballero : pred[(semilla >>> 4) % pred.length]!, ui.caballeros);
+    const idRival = o.caballeroRival === 'azar' ? pred[(semilla >>> 8) % pred.length]! : o.caballeroRival;
+    const rival = resolverDefinicion(idRival, ui.caballeros);
+    const propio = (d: DefinicionCaballero) => ui.caballeros.some((c) => c.id === d.id);
+    const luchador = (d: DefinicionCaballero, nombre: string, asistencia: typeof o.asistencia) => ({
+      nombre, arma: 'espada_larga', armadura: o.armadura, asistencia, armaduraDatos: armaduraDeEquipo(d.equipo, d.nombre), definicion: d,
+    });
     return {
       semilla,
       luchadores: [
-        { nombre: modo === 'duelo' ? 'Tú' : 'Sir Edric el Azul', arma: 'espada_larga', armadura: o.armadura, asistencia: modo === 'duelo' ? o.asistencia : 'clasico' },
-        { nombre: rival, arma: 'espada_larga', armadura: o.armadura, asistencia: 'clasico' },
+        luchador(yo, modo === 'duelo' ? 'Tú' : propio(yo) ? yo.nombre : 'Sir Edric el Azul', modo === 'duelo' ? o.asistencia : 'clasico'),
+        luchador(rival, propio(rival) ? rival.nombre : nombreIA, 'clasico'),
       ],
     };
   }
@@ -284,6 +340,7 @@ export class Partida {
     const jugador = ui.modo === 'duelo' ? 0 : -1;
     switch (e.tipo) {
       case 'golpe':
+        this.arena.publico?.reaccionar(e.fuerte ? 0.55 : 0.25);
         s.golpe(e.material, e.fuerte, e.punto);
         v.destellar(e.defensor);
         v.reaccionar(e.defensor, this.duelo!.luchadores[e.atacante]!.pos, e.fuerte);
@@ -295,6 +352,7 @@ export class Partida {
         if (e.defensor === jugador) this.entrada.vibrar(0.3, 60);
         break;
       case 'parada':
+        this.arena.publico?.reaccionar(0.6);
         s.parada(e.punto);
         this.camaras.sacudir(0.35);
         if (e.defensor === jugador) avisar('¡Parada!', 'contraataca');
@@ -315,6 +373,7 @@ export class Partida {
         s.esquiva(this.duelo!.luchadores[e.luchador]!.pos);
         break;
       case 'caida':
+        this.arena.publico?.reaccionar(1);
         s.caida(this.duelo!.luchadores[e.luchador]!.pos);
         this.camaras.sacudir(0.4);
         break;
@@ -328,6 +387,7 @@ export class Partida {
         avisar(`Asalto ${e.asalto}`);
         break;
       case 'combateFin':
+        this.arena.publico?.reaccionar(1);
         ui.hud.ganador = e.ganador;
         if (this.grabador) {
           this.ultimaGrabacion = this.grabador.grabacion;
@@ -387,6 +447,17 @@ export class Partida {
 
   private dibujar(alfa: number, dt: number): void {
     this.panel.inicio();
+    if (ui.pantalla === 'armeria' && this.armeria) {
+      // Un caballero nuevo como mucho por cuadro, aunque los controles cambien más deprisa.
+      if (this.armeriaPendiente) {
+        ui.armeria.ms = this.armeria.mostrar(this.armeriaPendiente);
+        this.armeriaPendiente = null;
+      }
+      this.armeria.dibujar(dt);
+      this.sonidos.publico(0); // en la Armería no se oye la arena
+      this.panel.fin();
+      return;
+    }
     const d = this.duelo, v = this.vista;
     this.entrada.actualizar(dt);
     if (d && v) {
@@ -398,6 +469,7 @@ export class Partida {
       }
       v.actualizar(alfa, dt);
       const pos = v.posicion(0, alfa), objetivoPos = v.posicion(1, alfa);
+      d.luchadores.forEach((l, i) => this.huellas.pisar(i, v.posicion(i, alfa), v.yaw(i, alfa), l.estado === 'caido'));
       const enJuego = ui.modo === 'duelo';
       // En duelo la cámara usa la vista del ratón (más inmediata); en los otros modos sigue al luchador.
       const yaw = enJuego ? this.entrada.yaw : v.yaw(0, alfa);
@@ -413,6 +485,15 @@ export class Partida {
       this.sonidos.oyente({ x: cam.position.x, y: cam.position.y, z: cam.position.z }, cam.rotation.y);
       this.actualizarHud(d);
     }
+    // El ambiente se cambia en vivo desde el menú.
+    const pedido = ui.opciones.ambiente as NombreAmbiente;
+    if (pedido !== this.ambiente.actual && pedido !== this.ambientePendiente && AMBIENTES[pedido]) {
+      this.ambientePendiente = pedido;
+      void this.ambiente.aplicar(pedido).finally(() => (this.ambientePendiente = null));
+    }
+    this.ambiente.actualizar(dt);
+    this.huellas.actualizar(dt);
+    this.sonidos.publico(this.arena.publico?.animo ?? 0);
     this.pipeline.render(dt);
     this.panel.fin();
   }

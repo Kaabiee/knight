@@ -3,7 +3,8 @@ import type { Comando, DireccionAtaque, Zona } from '../core/comandos.ts';
 import { BusEventos, type EventoJuego, type Vec3 } from '../core/eventos.ts';
 import { adelante, clamp, derechaDe, difAngulo, distSegmentos, lerp, lerpV, localAMundo, v3, yawHacia } from '../core/matematica.ts';
 import { Rng } from '../core/rng.ts';
-import { ARMADURAS, ARMAS, ASISTENCIA, REGLAS, type ModoAsistencia, type Reglas } from '../combat/datos.ts';
+import { ARMADURAS, ARMAS, ASISTENCIA, REGLAS, type Armadura, type ModoAsistencia, type Reglas } from '../combat/datos.ts';
+import type { DefinicionCaballero } from '../characters/equipo.ts';
 import { calcularDanio } from '../combat/danio.ts';
 import { costeAccion, regenPorTick } from '../combat/estamina.ts';
 import { crearLuchador, ESPEJO, hojaMundo, zonasMundo, type AtaqueEnCurso, type Luchador } from '../combat/luchador.ts';
@@ -20,6 +21,9 @@ export interface ConfigLuchador {
   arma: string;
   armadura: string;
   asistencia: ModoAsistencia;
+  /** Equipo hecho en la Armería (F5): su armadura calculada sustituye a la del catálogo. */
+  armaduraDatos?: Armadura;
+  definicion?: DefinicionCaballero;
 }
 export interface ConfigDuelo {
   semilla: number;
@@ -72,7 +76,7 @@ export class Duelo {
     const r = this.reglas;
     this.luchadores = config.luchadores.map((c, i) => {
       const arma = ARMAS[c.arma];
-      const armadura = ARMADURAS[c.armadura];
+      const armadura = c.armaduraDatos ?? ARMADURAS[c.armadura];
       if (!arma) throw new Error(`Arma desconocida: ${c.arma}`);
       if (!armadura) throw new Error(`Armadura desconocida: ${c.armadura}`);
       return crearLuchador(i, c.nombre, arma, armadura, c.asistencia, r.vidaMax, r.estaminaMax);

@@ -4,6 +4,7 @@ import GUI from 'lil-gui';
 import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
 import { crearRenderer, cargarEntorno } from '../src/render/renderer.ts';
 import { PipelineRender } from '../src/render/pipeline.ts';
+import { definicionDeClave } from '../src/characters/equipo.ts';
 import { Caballero } from '../src/characters/caballero.ts';
 import { MaterialesArmadura } from '../src/characters/materiales-armadura.ts';
 import { aplicarClip, type ClipCapturado } from '../src/animation/clip.ts';
@@ -33,13 +34,15 @@ sol.castShadow = true;
 escena.add(suelo, sol);
 const matsArmadura = new MaterialesArmadura();
 const cuerpo = { altura: 1.78, complexion: 1, tipo: 'masculino' as 'masculino' | 'femenino', atuendo: 'malla' as 'gambeson' | 'malla' };
-let caballero = new Caballero({ atuendo: cuerpo.atuendo, colorEquipo: new THREE.Color(0x24457a), mats: matsArmadura });
+const defDe = () => ({ ...definicionDeClave(cuerpo.atuendo === 'malla' ? 'maniqui_malla' : 'maniqui_gambeson'), cuerpo: { altura: cuerpo.altura, complexion: cuerpo.complexion, tipo: cuerpo.tipo } });
+let caballero = new Caballero({ definicion: defDe() });
+void matsArmadura;
 escena.add(caballero.grupo);
 /** Rehace el caballero con otras proporciones (el esqueleto y los pesos se generan solos). */
 function rehacerCuerpo(): void {
   escena.remove(caballero.grupo);
   caballero.malla.geometry.dispose();
-  caballero = new Caballero({ atuendo: cuerpo.atuendo, colorEquipo: new THREE.Color(0x24457a), mats: matsArmadura, proporciones: { altura: cuerpo.altura, complexion: cuerpo.complexion, tipo: cuerpo.tipo } });
+  caballero = new Caballero({ definicion: defDe() });
   escena.add(caballero.grupo);
 }
 const pipeline = new PipelineRender(renderer, escena, camara, backend === 'WebGPU' ? 'alta' : 'media');

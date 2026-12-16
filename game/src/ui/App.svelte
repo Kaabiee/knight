@@ -1,11 +1,15 @@
 <script lang="ts">
   import { ui, acciones, guardarOpciones } from './estado.svelte.ts';
   import Hud from './Hud.svelte';
-  import { ASISTENCIA, PERFILES_IA, ARMADURAS } from '../combat/datos.ts';
+  import Armeria from './Armeria.svelte';
+  import { ASISTENCIA, PERFILES_IA } from '../combat/datos.ts';
+  import { PREDISENADOS } from '../characters/equipo.ts';
+  import { AMBIENTES } from '../world/ambientes.ts';
 
   const asistencias = Object.entries(ASISTENCIA);
   const dificultades = Object.entries(PERFILES_IA);
-  const armaduras = Object.entries(ARMADURAS);
+  const prediseñados = Object.values(PREDISENADOS);
+  const ambientes = Object.entries(AMBIENTES);
 
   $effect(() => {
     guardarOpciones($state.snapshot(ui.opciones));
@@ -52,7 +56,7 @@
     <div class="menu">
       <header>
         <h1>Liza de Acero</h1>
-        <p class="sub">{ui.pantalla === 'pausa' ? 'Pausa' : 'Prototipo de combate en gris · F1'}</p>
+        <p class="sub">{ui.pantalla === 'pausa' ? 'Pausa' : 'La Gran Liza de Varcastro · demo en construcción'}</p>
       </header>
 
       <div class="columnas">
@@ -75,9 +79,28 @@
             </select>
           </label>
           <label>
-            <span>Armadura</span>
-            <select bind:value={ui.opciones.armadura} disabled={ui.pantalla === 'pausa'}>
-              {#each armaduras as [k, a]}<option value={k}>{a.nombre}</option>{/each}
+            <span>Tu caballero</span>
+            <select bind:value={ui.opciones.caballero} disabled={ui.pantalla === 'pausa'} data-opcion="caballero">
+              {#if ui.caballeros.length}
+                <optgroup label="Tus caballeros">{#each ui.caballeros as c}<option value={c.id}>{c.nombre}</option>{/each}</optgroup>
+              {/if}
+              <optgroup label="Prediseñados">{#each prediseñados as p}<option value={p.id}>{p.nombre}</option>{/each}</optgroup>
+            </select>
+          </label>
+          <label>
+            <span>Caballero rival</span>
+            <select bind:value={ui.opciones.caballeroRival} disabled={ui.pantalla === 'pausa'}>
+              <option value="azar">Al azar</option>
+              {#if ui.caballeros.length}
+                <optgroup label="Tus caballeros">{#each ui.caballeros as c}<option value={c.id}>{c.nombre}</option>{/each}</optgroup>
+              {/if}
+              <optgroup label="Prediseñados">{#each prediseñados as p}<option value={p.id}>{p.nombre}</option>{/each}</optgroup>
+            </select>
+          </label>
+          <label>
+            <span>Ambiente</span>
+            <select bind:value={ui.opciones.ambiente} data-opcion="ambiente">
+              {#each ambientes as [k, a]}<option value={k}>{a.nombre}</option>{/each}
             </select>
           </label>
           <label>
@@ -129,6 +152,7 @@
         {:else}
           <button class="principal" data-accion="duelo" onclick={() => acciones.empezar('duelo')}>Duelo</button>
           <button data-accion="espectador" onclick={() => acciones.empezar('espectador')}>IA contra IA</button>
+          <button data-accion="armeria" onclick={() => acciones.abrirArmeria(ui.opciones.caballero)}>Armería</button>
           {#if ui.repeticion.disponible}<button onclick={() => acciones.verRepeticion()}>Ver última repetición</button>{/if}
           <button class="discreto" onclick={() => acciones.escenaPrueba()}>Escena de prueba (F0)</button>
         {/if}
@@ -136,6 +160,10 @@
       <p class="motor">Motor: {ui.backend}</p>
     </div>
   </div>
+{/if}
+
+{#if ui.pantalla === 'armeria'}
+  <Armeria />
 {/if}
 
 {#if ui.pantalla === 'fin'}

@@ -1,8 +1,9 @@
 import type { Direccion, DireccionAtaque } from '../core/comandos.ts';
 import type { Dificultad, ModoAsistencia } from '../combat/datos.ts';
 import type { PensamientoIA } from '../ai/duelo-ia.ts';
+import type { DefinicionCaballero } from '../characters/equipo.ts';
 
-export type Pantalla = 'cargando' | 'menu' | 'juego' | 'pausa' | 'fin';
+export type Pantalla = 'cargando' | 'menu' | 'juego' | 'pausa' | 'fin' | 'armeria';
 export type ModoPartida = 'duelo' | 'espectador' | 'repeticion';
 
 const CLAVE = 'liza.opciones';
@@ -12,6 +13,10 @@ const opcionesBase = {
   dificultadRival2: 'caballero' as Dificultad,
   camara: 'tercera' as 'primera' | 'tercera',
   armadura: 'maniqui_gambeson',
+  /** Caballero del jugador y del rival (id de un guardado o de un prediseñado; 'azar' para el rival). */
+  caballero: 'brigantina',
+  caballeroRival: 'azar',
+  ambiente: 'atardecer' as string,
   fov: 82,
   sacudidas: true,
   volumen: 0.7,
@@ -55,6 +60,9 @@ export const ui = $state({
   mensaje: { texto: '', sub: '', id: 0 },
   depuracion: { panelIA: false, ia: null as PensamientoIA | null, camaraLenta: 1, hitboxes: false, libre: false },
   repeticion: { disponible: false, progreso: 0 },
+  /** Caballeros guardados en este navegador (Armería). */
+  caballeros: [] as DefinicionCaballero[],
+  armeria: { ms: 0, editando: null as DefinicionCaballero | null },
 });
 
 export const acciones = {
@@ -65,6 +73,11 @@ export const acciones = {
   descargarRepeticion: () => {},
   menu: () => {},
   escenaPrueba: () => {},
+  abrirArmeria: (_id?: string) => {},
+  cerrarArmeria: () => {},
+  armeriaMostrar: (_d: DefinicionCaballero) => {},
+  armeriaEnfocar: (_e: string) => {},
+  armeriaCarta: async (_d: DefinicionCaballero): Promise<void> => {},
 };
 
 export function avisar(texto: string, sub = ''): void {

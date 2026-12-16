@@ -1,0 +1,91 @@
+{
+  "_nota": "Fichas de las piezas de la Armería (F5, sección 7). proteccion: capa por zona (ninguna, acolchado, malla, placas). peso en kg. ruido 0-3 al moverse. vision: campo de visión del yelmo en grados. grosor: separación de la capa respecto al cuerpo (m); las capas se apilan, así nada atraviesa lo de debajo. oculta: partes del cuerpo que tapa (no se generan).",
+  "ranuras": {
+    "yelmo": "Yelmo",
+    "visera": "Visera y cimera",
+    "cuello": "Cuello",
+    "torsoAcolchado": "Torso acolchado",
+    "torsoMalla": "Torso de malla",
+    "torsoPlacas": "Torso de placas",
+    "hombros": "Hombros",
+    "brazos": "Brazos",
+    "manos": "Manos",
+    "cintura": "Cintura",
+    "muslos": "Muslos",
+    "rodillas": "Rodillas",
+    "espinillas": "Espinillas",
+    "pies": "Pies",
+    "sobreveste": "Sobreveste",
+    "capa": "Capa"
+  },
+  "piezas": {
+    "yelmo_ninguno": { "nombre": "Sin yelmo", "ranura": "yelmo", "epoca": "—", "proteccion": {}, "peso": 0, "ruido": 0, "vision": 180 },
+    "nasal": { "nombre": "Yelmo cónico con nasal", "ranura": "yelmo", "epoca": "s. XI–XII", "proteccion": { "cabeza": "placas" }, "peso": 1.8, "ruido": 0, "vision": 165 },
+    "capelina": { "nombre": "Capelina", "ranura": "yelmo", "epoca": "s. XIII–XV", "proteccion": { "cabeza": "placas" }, "peso": 2.4, "ruido": 0, "vision": 170 },
+    "gran_yelmo": { "nombre": "Gran yelmo", "ranura": "yelmo", "epoca": "s. XIII", "proteccion": { "cabeza": "placas" }, "peso": 3.2, "ruido": 1, "vision": 55, "oculta": ["cabeza"] },
+    "bacinete": { "nombre": "Bacinete", "ranura": "yelmo", "epoca": "s. XIV", "proteccion": { "cabeza": "placas" }, "peso": 3.5, "ruido": 1, "vision": 150, "visionConVisera": 65 },
+    "almete": { "nombre": "Almete", "ranura": "yelmo", "epoca": "s. XV", "proteccion": { "cabeza": "placas" }, "peso": 3.6, "ruido": 1, "vision": 75, "oculta": ["cabeza"] },
+
+    "visera_ninguna": { "nombre": "Nada", "ranura": "visera", "epoca": "—", "proteccion": {}, "peso": 0, "ruido": 0 },
+    "visera_perro": { "nombre": "Visera de cara de perro", "ranura": "visera", "epoca": "s. XIV", "proteccion": {}, "peso": 1.2, "ruido": 0, "requiere": { "yelmo": ["bacinete"] } },
+    "penacho": { "nombre": "Penacho de plumas", "ranura": "visera", "epoca": "s. XV", "proteccion": {}, "peso": 0.2, "ruido": 0, "requiere": { "yelmo": ["bacinete", "almete", "capelina", "gran_yelmo"] } },
+    "cimera": { "nombre": "Cimera heráldica (cuernos)", "ranura": "visera", "epoca": "s. XIII–XIV", "proteccion": {}, "peso": 1, "ruido": 0, "requiere": { "yelmo": ["gran_yelmo", "bacinete"] } },
+
+    "cuello_ninguno": { "nombre": "Nada", "ranura": "cuello", "epoca": "—", "proteccion": {}, "peso": 0, "ruido": 0 },
+    "almofar": { "nombre": "Almófar", "ranura": "cuello", "epoca": "s. XI–XIII", "proteccion": { "cuello": "malla", "cabeza": "malla" }, "peso": 2.5, "ruido": 1, "grosor": 0.006, "oculta": ["pelo"], "incompatible": { "yelmo": ["almete"] } },
+    "camal": { "nombre": "Camal de malla", "ranura": "cuello", "epoca": "s. XIV", "proteccion": { "cuello": "malla" }, "peso": 2, "ruido": 1, "requiere": { "yelmo": ["bacinete"] } },
+    "gorjal": { "nombre": "Gorjal de placas", "ranura": "cuello", "epoca": "s. XV", "proteccion": { "cuello": "placas" }, "peso": 1, "ruido": 1 },
+
+    "camisa": { "nombre": "Camisa de lino", "ranura": "torsoAcolchado", "epoca": "—", "proteccion": {}, "peso": 0.5, "ruido": 0, "grosor": 0.004, "largo": 0.66 },
+    "gambeson": { "nombre": "Gambesón largo", "ranura": "torsoAcolchado", "epoca": "s. XI–XV", "proteccion": { "torso": "acolchado", "brazos": "acolchado", "cuello": "acolchado" }, "peso": 3.5, "ruido": 0, "grosor": 0.014, "largo": 0.6 },
+    "jubon": { "nombre": "Jubón armado", "ranura": "torsoAcolchado", "epoca": "s. XV", "proteccion": { "torso": "acolchado", "brazos": "acolchado" }, "peso": 2.5, "ruido": 0, "grosor": 0.01, "largo": 0.8 },
+
+    "malla_ninguna": { "nombre": "Nada", "ranura": "torsoMalla", "epoca": "—", "proteccion": {}, "peso": 0, "ruido": 0 },
+    "loriga": { "nombre": "Loriga larga", "ranura": "torsoMalla", "epoca": "s. XI–XIII", "proteccion": { "torso": "malla", "brazos": "malla" }, "peso": 11, "ruido": 2, "grosor": 0.012, "largo": 0.52, "mangas": "muneca" },
+    "camisote": { "nombre": "Camisote", "ranura": "torsoMalla", "epoca": "s. XIV–XV", "proteccion": { "torso": "malla", "brazos": "malla" }, "peso": 8, "ruido": 2, "grosor": 0.01, "largo": 0.72, "mangas": "codo" },
+
+    "placas_ninguna": { "nombre": "Nada", "ranura": "torsoPlacas", "epoca": "—", "proteccion": {}, "peso": 0, "ruido": 0 },
+    "brigantina": { "nombre": "Brigantina de terciopelo", "ranura": "torsoPlacas", "epoca": "s. XIV–XV", "proteccion": { "torso": "placas" }, "peso": 9, "ruido": 1, "grosor": 0.022, "placas": true },
+    "cota_placas": { "nombre": "Cota de placas", "ranura": "torsoPlacas", "epoca": "s. XIV", "proteccion": { "torso": "placas" }, "peso": 10, "ruido": 2, "grosor": 0.024, "placas": true },
+    "peto": { "nombre": "Peto y espaldar", "ranura": "torsoPlacas", "epoca": "s. XV", "proteccion": { "torso": "placas" }, "peso": 7, "ruido": 2, "grosor": 0.03, "placas": true },
+
+    "hombros_ninguno": { "nombre": "Nada", "ranura": "hombros", "epoca": "—", "proteccion": {}, "peso": 0, "ruido": 0 },
+    "hombreras": { "nombre": "Hombreras", "ranura": "hombros", "epoca": "s. XIV–XV", "proteccion": { "brazos": "placas" }, "peso": 2.5, "ruido": 1, "placas": true },
+    "guardabrazos": { "nombre": "Guardabrazos grandes", "ranura": "hombros", "epoca": "s. XV", "proteccion": { "brazos": "placas" }, "peso": 3.5, "ruido": 1, "placas": true, "requiere": { "torsoPlacas": ["peto"] } },
+
+    "brazos_ninguno": { "nombre": "Nada", "ranura": "brazos", "epoca": "—", "proteccion": {}, "peso": 0, "ruido": 0 },
+    "brazales": { "nombre": "Brazales y codales", "ranura": "brazos", "epoca": "s. XIV–XV", "proteccion": { "brazos": "placas" }, "peso": 2.5, "ruido": 1, "grosor": 0.02, "placas": true },
+
+    "guantes": { "nombre": "Guantes de cuero", "ranura": "manos", "epoca": "—", "proteccion": { "manos": "acolchado" }, "peso": 0.3, "ruido": 0 },
+    "manoplas": { "nombre": "Manoplas", "ranura": "manos", "epoca": "s. XV", "proteccion": { "manos": "placas" }, "peso": 1, "ruido": 1, "placas": true },
+    "guanteletes": { "nombre": "Guanteletes de reloj de arena", "ranura": "manos", "epoca": "s. XIV", "proteccion": { "manos": "placas" }, "peso": 1.3, "ruido": 1, "placas": true },
+
+    "cinturon": { "nombre": "Cinturón", "ranura": "cintura", "epoca": "—", "proteccion": {}, "peso": 0.5, "ruido": 0 },
+    "faldar": { "nombre": "Faldar de lamas", "ranura": "cintura", "epoca": "s. XV", "proteccion": {}, "peso": 1.5, "ruido": 1, "placas": true, "requiere": { "torsoPlacas": ["peto", "brigantina", "cota_placas"] } },
+    "escarcelas": { "nombre": "Faldar con escarcelas", "ranura": "cintura", "epoca": "s. XV", "proteccion": { "piernas": "placas" }, "peso": 2.5, "ruido": 1, "placas": true, "requiere": { "torsoPlacas": ["peto"] } },
+
+    "calzas": { "nombre": "Calzas de lana", "ranura": "muslos", "epoca": "—", "proteccion": {}, "peso": 0.3, "ruido": 0, "grosor": 0.004 },
+    "calzas_malla": { "nombre": "Calzas de malla", "ranura": "muslos", "epoca": "s. XI–XIV", "proteccion": { "piernas": "malla" }, "peso": 4, "ruido": 1, "grosor": 0.012 },
+    "quijotes": { "nombre": "Quijotes", "ranura": "muslos", "epoca": "s. XIV–XV", "proteccion": { "piernas": "placas" }, "peso": 2.5, "ruido": 1, "grosor": 0.02, "placas": true },
+
+    "rodillas_ninguna": { "nombre": "Nada", "ranura": "rodillas", "epoca": "—", "proteccion": {}, "peso": 0, "ruido": 0 },
+    "rodilleras": { "nombre": "Rodilleras", "ranura": "rodillas", "epoca": "s. XIII–XV", "proteccion": {}, "peso": 0.8, "ruido": 1, "placas": true },
+
+    "espinillas_ninguna": { "nombre": "Nada", "ranura": "espinillas", "epoca": "—", "proteccion": {}, "peso": 0, "ruido": 0 },
+    "grebas": { "nombre": "Grebas", "ranura": "espinillas", "epoca": "s. XIII–XV", "proteccion": { "piernas": "placas" }, "peso": 2, "ruido": 1, "grosor": 0.018, "placas": true },
+
+    "zapatos": { "nombre": "Zapatos de cuero", "ranura": "pies", "epoca": "—", "proteccion": {}, "peso": 0.6, "ruido": 0 },
+    "botas": { "nombre": "Botas altas", "ranura": "pies", "epoca": "—", "proteccion": {}, "peso": 1.2, "ruido": 0 },
+    "escarpes": { "nombre": "Escarpes", "ranura": "pies", "epoca": "s. XV", "proteccion": {}, "peso": 1.2, "ruido": 1, "placas": true },
+    "escarpes_goticos": { "nombre": "Escarpes góticos (puntiagudos)", "ranura": "pies", "epoca": "s. XV", "proteccion": {}, "peso": 1.3, "ruido": 1, "placas": true },
+
+    "sobreveste_ninguna": { "nombre": "Nada", "ranura": "sobreveste", "epoca": "—", "proteccion": {}, "peso": 0, "ruido": 0 },
+    "sobreveste": { "nombre": "Sobreveste larga", "ranura": "sobreveste", "epoca": "s. XII–XIV", "proteccion": {}, "peso": 0.8, "ruido": 0, "grosor": 0.012, "largo": 0.34 },
+    "sobreveste_corta": { "nombre": "Sobreveste corta", "ranura": "sobreveste", "epoca": "s. XIV", "proteccion": {}, "peso": 0.6, "ruido": 0, "grosor": 0.012, "largo": 0.62 },
+    "jupon": { "nombre": "Jupón acolchado", "ranura": "sobreveste", "epoca": "s. XIV", "proteccion": { "torso": "acolchado" }, "peso": 1.5, "ruido": 0, "grosor": 0.016, "largo": 0.78 },
+
+    "capa_ninguna": { "nombre": "Nada", "ranura": "capa", "epoca": "—", "proteccion": {}, "peso": 0, "ruido": 0 },
+    "capa": { "nombre": "Capa corta", "ranura": "capa", "epoca": "—", "proteccion": {}, "peso": 2, "ruido": 0, "largo": 0.7 },
+    "manto": { "nombre": "Manto largo", "ranura": "capa", "epoca": "—", "proteccion": {}, "peso": 3, "ruido": 0, "largo": 0.25 }
+  }
+}

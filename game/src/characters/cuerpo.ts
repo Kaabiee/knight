@@ -73,8 +73,8 @@ export function crearEsqueleto(p: Proporciones): { huesos: Record<NombreHueso, T
   return { huesos, esqueleto: new THREE.Skeleton(NOMBRES_HUESOS.map((n) => huesos[n])), reposo };
 }
 
-type Pesos = [NombreHueso, number][];
-interface Anillo { c: THREE.Vector3; eje: THREE.Vector3; rx: number; rz: number; pesos: Pesos; frente?: THREE.Vector3 }
+export type Pesos = [NombreHueso, number][];
+export interface Anillo { c: THREE.Vector3; eje: THREE.Vector3; rx: number; rz: number; pesos: Pesos; frente?: THREE.Vector3 }
 
 /** Acumula piezas con pieles en una sola geometría con grupos de material. */
 export class ConstructorPiel {
@@ -183,7 +183,47 @@ export class ConstructorPiel {
     this.cerrarGrupo();
   }
 
-  terminar(): THREE.BufferGeometry {
+  /** Geometría cualquiera con pesos por vértice (placas que abarcan varias articulaciones). */
+  pieza(g: THREE.BufferGeometry, material: number, pesos: (p: THREE.Vector3) => Pesos): void {
+    const base = this.empezarGrupo(material);
+    const p = g.getAttribute('position');
+    const uv = g.getAttribute('uv');
+    const v = new THREE.Vector3();
+    for (let k = 0; k < p.count; k++) {
+      v.fromBufferAttribute(p, k);
+      this.pos.push(v.x, v.y, v.z);
+      const { i, w } = this.pesosA(pesos(v));
+      this.si.push(...i);
+      this.sw.push(...w);
+      this.uvs.push(uv ? uv.getX(k) : 0, uv ? uv.getY(k) : 0);
+    }
+    const ix = g.index ? Array.from(g.index.array as ArrayLike<number>) : Array.from({ length: p.count }, (_, k) => k);
+    for (const k of ix) this.idx.push(base + k);
+    this.cerrarGrupo();
+  }
+
+  /** `juntar`: los grupos del mismo material se funden (una llamada de dibujo por material). */
+  terminar(juntar = true): THREE.BufferGeometry {
+    if (juntar) this.juntarGrupos();
+    return this.geometria();
+  }
+
+  private juntarGrupos(): void {
+    const porMaterial = new Map<number, number[]>();
+    for (const gr of this.grupos) {
+      let lista = porMaterial.get(gr.material);
+      if (!lista) porMaterial.set(gr.material, (lista = []));
+      for (let k = gr.inicio; k < gr.inicio + gr.cuenta; k++) lista.push(this.idx[k]!);
+    }
+    this.idx = [];
+    this.grupos = [];
+    for (const [material, lista] of [...porMaterial].sort((a, b) => a[0] - b[0])) {
+      this.grupos.push({ inicio: this.idx.length, cuenta: lista.length, material });
+      for (const k of lista) this.idx.push(k);
+    }
+  }
+
+  private geometria(): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uvs, 2));
@@ -199,11 +239,11 @@ export class ConstructorPiel {
   }
 }
 
-const lerp = THREE.MathUtils.lerp;
+export const lerp = THREE.MathUtils.lerp;
 const suave = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x, a, b);
 
 /** Perfil por tramos: interpola [y, valor] ordenados por y. */
-function perfil(puntos: [number, number][], y: number): number {
+export function perfil(puntos: [number, number][], y: number): number {
   if (y <= puntos[0]![0]) return puntos[0]![1];
   for (let i = 1; i < puntos.length; i++) {
     const [y1, v1] = puntos[i]!, [y0, v0] = puntos[i - 1]!;
@@ -213,7 +253,7 @@ function perfil(puntos: [number, number][], y: number): number {
 }
 
 /** Reparte el peso entre los huesos de la columna según la altura. */
-function pesosColumna(y: number, s: number): Pesos {
+export function pesosColumna(y: number, s: number): Pesos {
   const cortes: [NombreHueso, number][] = [['cadera', 0.95], ['columna1', 1.06], ['columna2', 1.2], ['pecho', 1.36]];
   const yy = y / s;
   if (yy <= cortes[0]![1]) return [['cadera', 1]];
@@ -227,13 +267,27 @@ function pesosColumna(y: number, s: number): Pesos {
   return [['pecho', 1]];
 }
 
-export interface Capa { grosor: number; largoFaldon?: number; mangas?: 'ninguna' | 'codo' | 'muneca'; piernas?: boolean; torso?: boolean }
+function perfilesTorso(fem: boolean): { ancho: [number, number][]; fondo: [number, number][] } {
+  return {
+    ancho: [[0.84, 0.165], [0.95, fem ? 0.185 : 0.17], [1.06, fem ? 0.135 : 0.15], [1.2, 0.158], [1.33, fem ? 0.16 : 0.175], [1.44, fem ? 0.17 : 0.19], [1.5, 0.068]],
+    fondo: [[0.84, 0.105], [0.95, 0.118], [1.06, 0.105], [1.2, 0.115], [1.33, fem ? 0.13 : 0.122], [1.44, 0.095], [1.5, 0.058]],
+  };
+}
+
+/** Semiejes del torso desnudo a la altura `y` (normalizada a 1.78 m), en metros reales. */
+export function radioTorso(y: number, p: Proporciones): { rx: number; rz: number } {
+  const s = p.altura / 1.78;
+  const { ancho, fondo } = perfilesTorso(p.tipo === 'femenino');
+  return { rx: perfil(ancho, y) * p.complexion * s, rz: perfil(fondo, y) * Math.sqrt(p.complexion) * s };
+}
+
+export interface Capa { grosor: number; largoFaldon?: number; mangas?: 'ninguna' | 'codo' | 'muneca'; piernas?: boolean | 'muslos' | 'espinillas'; torso?: boolean; abrirFaldon?: number }
 
 /**
  * Prenda o cuerpo: torso, faldón opcional (abarca los dos muslos), mangas y perneras, todo como
  * tubos con pieles. `grosor` separa la capa del cuerpo (gambesón < loriga < sobrevesta).
  */
-export function construirCapa(cp: ConstructorPiel, reposo: Record<NombreHueso, THREE.Vector3>, p: Proporciones, capa: Capa, mat: { torso: number; brazos: number; piernas: number }): void {
+export function construirCapa(cp: ConstructorPiel, reposo: Record<NombreHueso, THREE.Vector3>, p: Proporciones, capa: Capa, mat: { torso: number; brazos: number; piernas: number; faldon?: number }): void {
   const s = p.altura / 1.78;
   const c = p.complexion;
   const fem = p.tipo === 'femenino';
@@ -241,8 +295,7 @@ export function construirCapa(cp: ConstructorPiel, reposo: Record<NombreHueso, T
   const SEG = 24;
   // Torso
   if (capa.torso !== false) {
-    const ancho: [number, number][] = [[0.84, 0.165], [0.95, fem ? 0.185 : 0.17], [1.06, fem ? 0.135 : 0.15], [1.2, 0.158], [1.33, fem ? 0.16 : 0.175], [1.44, fem ? 0.17 : 0.19], [1.5, 0.068]];
-    const fondo: [number, number][] = [[0.84, 0.105], [0.95, 0.118], [1.06, 0.105], [1.2, 0.115], [1.33, fem ? 0.13 : 0.122], [1.44, 0.095], [1.5, 0.058]];
+    const { ancho, fondo } = perfilesTorso(fem);
     const anillos: Anillo[] = [];
     const y0 = capa.largoFaldon ? 0.88 : 0.84;
     for (let k = 0; k <= 16; k++) {
@@ -254,12 +307,14 @@ export function construirCapa(cp: ConstructorPiel, reposo: Record<NombreHueso, T
       const faldon: Anillo[] = [];
       const yFin = capa.largoFaldon;
       for (let k = 0; k <= 10; k++) {
-        const t = k / 10;
-        const y = lerp(0.9, yFin, t);
+        const y = lerp(0.9, yFin, k / 10);
+        // El vuelo depende de la altura (no del largo de la prenda): así las capas nunca se cruzan.
+        const t = Math.min(1, (0.9 - y) / 0.4);
         faldon.push({ c: new THREE.Vector3(0, y * s, 0.005 * s), eje: new THREE.Vector3(0, -1, 0), rx: (0.17 * c + g + t * 0.07) * s, rz: (0.12 * c + g + t * 0.06) * s, pesos: [['cadera', 1 - t * 0.6], ['muslo_d', t * 0.3], ['muslo_i', t * 0.3]], frente: new THREE.Vector3(0, 0, -1) });
       }
       // Pesos por lado: a la derecha sigue al muslo derecho, a la izquierda al izquierdo.
-      cp.loft(faldon, SEG, mat.torso, { conservar: (k, a) => k < 3 || (Math.abs(a - 0.75) > 0.035 && Math.abs(a - 0.25) > 0.035) });
+      const ab = capa.abrirFaldon ?? 0.035;
+      cp.loft(faldon, SEG, mat.faldon ?? mat.torso, { conservar: (k, a) => k < 3 || (Math.abs(a - 0.75) > ab && Math.abs(a - 0.25) > ab) });
     }
     cp.loft(anillos, SEG, mat.torso);
   }
@@ -292,7 +347,8 @@ export function construirCapa(cp: ConstructorPiel, reposo: Record<NombreHueso, T
         const t = k / 7;
         muslo.push({ c: ca.clone().lerp(ro, lerp(-0.08, 1.03, t)), eje: ro.clone().sub(ca), rx: (lerp(0.088, 0.058, t) * c + g) * s, rz: (lerp(0.088, 0.06, t) * c + g) * s, pesos: t < 0.12 ? [['cadera', 0.4], [`muslo_${l}`, 0.6]] : t > 0.88 ? [[`muslo_${l}`, 0.5], [`pierna_${l}`, 0.5]] : [[`muslo_${l}`, 1]] });
       }
-      cp.loft(muslo, 16, mat.piernas);
+      if (capa.piernas !== 'espinillas') cp.loft(muslo, 16, mat.piernas);
+      if (capa.piernas === 'muslos') continue;
       const pierna: Anillo[] = [];
       for (let k = 0; k <= 7; k++) {
         const t = k / 7;
@@ -305,13 +361,15 @@ export function construirCapa(cp: ConstructorPiel, reposo: Record<NombreHueso, T
 }
 
 /** Cabeza, cuello, manos (guantes) y pies (zapatos). */
-export function construirExtremos(cp: ConstructorPiel, reposo: Record<NombreHueso, THREE.Vector3>, p: Proporciones, mat: { piel: number; guantes: number; zapatos: number }): void {
+export function construirExtremos(cp: ConstructorPiel, reposo: Record<NombreHueso, THREE.Vector3>, p: Proporciones, mat: { piel: number; guantes: number; zapatos: number }, conCabeza = true): void {
   const s = p.altura / 1.78;
+  if (conCabeza) {
   const cabeza = new THREE.SphereGeometry(1, 24, 18);
   cabeza.scale(0.078 * s, 0.1 * s, 0.09 * s);
   cabeza.translate(0, reposo.cabeza.y + 0.06 * s, 0.006 * s);
   cp.rigida(cabeza, mat.piel, [['cabeza', 1]]);
-  const cuello: Anillo[] = [0, 1, 2, 3].map((k) => ({ c: new THREE.Vector3(0, lerp(1.46, 1.64, k / 3) * s, 0), eje: new THREE.Vector3(0, 1, 0), rx: 0.045 * s, rz: 0.047 * s, pesos: k === 0 ? [['pecho', 0.5], ['cuello', 0.5]] : k === 3 ? [['cuello', 0.4], ['cabeza', 0.6]] : [['cuello', 1]] }));
+  }
+  const cuello: Anillo[] = [0, 1, 2, 3].map((k) => ({ c: new THREE.Vector3(0, lerp(1.46, 1.64, k / 3) * s, 0), eje: new THREE.Vector3(0, 1, 0), rx: 0.054 * s, rz: 0.056 * s, pesos: k === 0 ? [['pecho', 0.5], ['cuello', 0.5]] : k === 3 ? [['cuello', 0.4], ['cabeza', 0.6]] : [['cuello', 1]] }));
   cp.loft(cuello, 14, mat.piel);
   for (const l of ['d', 'i'] as const) {
     const m = reposo[`mano_${l}`], co = reposo[`antebrazo_${l}`];
@@ -330,19 +388,22 @@ export function construirExtremos(cp: ConstructorPiel, reposo: Record<NombreHues
 }
 
 /** Almófar (capucha de malla): de la coronilla a una esclavina sobre los hombros, con la cara abierta. */
-export function construirAlmofar(cp: ConstructorPiel, reposo: Record<NombreHueso, THREE.Vector3>, p: Proporciones, material: number): void {
+export function construirAlmofar(cp: ConstructorPiel, reposo: Record<NombreHueso, THREE.Vector3>, p: Proporciones, material: number, camal = false, extra = 0): void {
   const s = p.altura / 1.78;
   const yc = reposo.cabeza.y / s + 0.06;
   const anillos: Anillo[] = [];
   const perfilR: [number, number][] = [[yc + 0.118, 0.02], [yc + 0.095, 0.075], [yc + 0.03, 0.1], [yc - 0.06, 0.096], [1.52, 0.07], [1.47, 0.12], [1.4, 0.215]];
+  // El camal cuelga del borde del bacinete (a la altura de las orejas): sin capucha.
+  const yIni = camal ? yc - 0.02 : yc + 0.125;
   for (let k = 0; k <= 18; k++) {
-    const y = lerp(yc + 0.125, 1.41, k / 18);
+    const y = lerp(yIni, 1.41, k / 18);
     const r = perfil(perfilR.slice().reverse(), y);
     const peso: Pesos = y > yc - 0.06 ? [['cabeza', 1]] : y > 1.5 ? [['cabeza', 0.4], ['cuello', 0.6]] : [['cuello', suave(1.44, 1.52, y)], ['pecho', 1 - suave(1.44, 1.52, y)]];
     // La esclavina se aplana delante y detrás para apoyarse en los hombros.
     const plano = THREE.MathUtils.smoothstep(1.52 - y, 0, 0.1);
-    anillos.push({ c: new THREE.Vector3(0, y * s, 0.008 * s), eje: new THREE.Vector3(0, -1, 0), rx: (r + 0.004) * s, rz: (r * (1.04 - 0.42 * plano) + 0.004) * s, pesos: peso, frente: new THREE.Vector3(0, 0, -1) });
+    const rr = camal ? Math.max(r, 0.098) : r;
+    anillos.push({ c: new THREE.Vector3(0, y * s, 0.008 * s), eje: new THREE.Vector3(0, -1, 0), rx: (rr + 0.004 + extra * plano) * s, rz: (rr * (1.04 - 0.42 * plano) + 0.004 + extra * plano) * s, pesos: peso, frente: new THREE.Vector3(0, 0, -1) });
   }
   // Abertura de la cara: delante, entre las cejas y la barbilla.
-  cp.loft(anillos, 28, material, { conservar: (k, a) => !(k >= 4 && k <= 7 && Math.abs(a - 0.75) < 0.1) });
+  cp.loft(anillos, 28, material, { conservar: (k, a) => camal || !(k >= 4 && k <= 8 && Math.abs(a - 0.25) < 0.11) });
 }

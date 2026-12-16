@@ -1234,7 +1234,7 @@ Si empezamos en la segunda quincena de diciembre de 2026, la Demo 1.0 estaría l
 - [x] (C) Controles para los dos tipos de cuerpo, la complexión y la altura *(en `/taller/captura.html`)*
 - [ ] (T) ~~Subir una vez la malla base a Mixamo~~ *(ya no hace falta: el esqueleto se genera con el cuerpo)*
 - [x] (C) Pasar el esqueleto y los pesos a todas las variantes de cuerpo; todas comparten la misma malla, así que se transfieren solos
-- [ ] (C) Ocultar las partes del cuerpo que tapa la armadura
+- [ ] (C) Ocultar las partes del cuerpo que tapa la armadura *(en F5 se omiten la cara y el pelo bajo yelmos cerrados; el resto del cuerpo, pendiente)*
 
 **Animación**
 - [x] (C) Animaciones de prototipo *(cambio: procedurales, calculadas a partir del estado del combate, sin Mixamo)*
@@ -1271,41 +1271,42 @@ Si empezamos en la segunda quincena de diciembre de 2026, la Demo 1.0 estaría l
 **Depende de:** F2 (render y horneado).
 
 **Estructura**
-- [ ] (C) *Blockout* gris con las medidas de la sección 6 y pruebas de cámara
+- [x] (C) *Blockout* gris con las medidas de la sección 6 y pruebas de cámara *(se pasó directo a la geometría final con esas medidas: elipse de 56 × 36 m; vistas en `?escena=arena&vista=…`)*
 - [ ] (T) Aprobar las proporciones y las cámaras
-- [ ] (C) Kit modular procedural en el Taller:
+- [x] (C) Kit modular procedural *(cambio: en código, `world/arena.ts`, barriendo perfiles alrededor de la elipse; sin interfaz en el Taller)*:
   - Estructura: arcos, gradas romanas, galerías de madera, vigas y toldos.
   - Lugares clave: palco real, rastrillos y túneles.
-- [ ] (C) Sector derrumbado, reparado con andamios y vigas
-- [ ] (C) Materiales escaneados CC0 (Poly Haven, ambientCG): travertino, ladrillo, madera, arena y lona
-- [ ] (C) Niveles de detalle e instancias para todo el kit
-- [ ] (C) Fondo exterior: HDRI + *matte painting* · (T) aprobar el concept art (generado con IA)
+- [x] (C) Sector derrumbado, reparado con andamios y vigas
+- [x] (C) Materiales de travertino, ladrillo, madera, arena y lona *(cambio: procedurales en TSL, sin texturas; Poly Haven no respondía y así no pesan nada)*
+- [ ] (C) Niveles de detalle e instancias para todo el kit *(instancias hechas: braseros, escudos, público en una llamada; faltan los niveles de detalle)*
+- [x] (C) Fondo exterior: cielo (HDRI o cielo procedural) y silueta de colinas y torres en el horizonte *(falta el matte painting)* · (T) aprobar el concept art (generado con IA)
 
 **Luz y atmósfera**
-- [ ] (C) Hornear los 5 ambientes, uno por noche, con el *path tracer*
-- [ ] (C) Sol dinámico para las sombras de los personajes, coherente con cada horneado
-- [ ] (C) Sondas de reflexión por zona
-- [ ] (C) Niebla volumétrica, polvo, brasas y partículas
-- [ ] (C) Antorchas y braseros con fuego animado y luz que parpadea (ambiente de noche)
+- [ ] (C) Hornear los 5 ambientes, uno por noche, con el *path tracer* *(por ahora los 5 ambientes son dinámicos: cielo, sol, niebla y oclusión horneada en los vértices; el path tracer queda pendiente)*
+- [x] (C) Sol dinámico para las sombras de los personajes, coherente con cada ambiente
+- [ ] (C) Sondas de reflexión por zona *(hay una global: el cielo de cada ambiente en un cubemap)*
+- [x] (C) Niebla, polvo, brasas y partículas *(niebla exponencial, no volumétrica)*
+- [x] (C) Antorchas y braseros con fuego animado y luz que parpadea (ambiente de noche)
 
 **Suelo y detalles**
-- [ ] (C) Huellas y marcas de arrastre dinámicas
-- [ ] (C) Estandartes y toldos con viento; tela simulada en las banderas cercanas
+- [x] (C) Huellas dinámicas *(las marcas de arrastre, pendientes)*
+- [x] (C) Estandartes y toldos con viento *(en el shader; la tela simulada de las banderas cercanas, pendiente)*
 - [ ] (C) Vallas de la liza que cambian según el modo
 
 **Clima**
-- [ ] (C) Lluvia: gotas, charcos con reflejos, acero mojado (parámetro de humedad del material) y barro
+- [x] (C) Lluvia: gotas, charcos con reflejos, acero mojado (parámetro de humedad del material) y barro
 
 **Público**
-- [ ] (C) De 10 a 12 modelos base de público (cuerpo de MakeHuman + ropa procedural), con variaciones de ropa y color
-- [ ] (C) Animaciones del público horneadas en texturas (VAT) en el navegador
-- [ ] (C) Los 3 niveles de detalle: personajes completos, instancias con VAT e impostores
-- [ ] (C) Reacciones conectadas al bus de eventos
-- [ ] (C) El rey y los nobles en el palco
+- [x] (C) Público con variaciones de ropa y color *(cambio: figuras procedurales con tintes de época, unas 4700 en una sola llamada de dibujo, sin MakeHuman)*
+- [x] (C) Animaciones del público *(cambio: animación por vértices en la GPU con TSL en lugar de VAT; mismo coste, sin texturas)*
+- [ ] (C) Los 3 niveles de detalle: personajes completos, instancias e impostores *(por ahora un solo nivel, de unos 130 triángulos por espectador)*
+- [x] (C) Reacciones conectadas al bus de eventos *(golpes, paradas, caídas y final del combate; con murmullo sonoro)*
+- [x] (C) El rey y los nobles en el palco
 
 **Armaduras en paralelo:** cierre de A2; escudos de cometa, triangular y broquel (A9); A4 Brigantina.
 
 **Entregable:** la arena completa en los 5 ambientes.
+**Estado (16 de diciembre de 2026):** hecho por la parte de Claude, con cambios de método: geometría, materiales, público y cielo son procedurales (nada que descargar) y los 5 ambientes son dinámicos en vez de horneados. La arena con 6 caballeros y público corre a 60 FPS (GPU de 11 a 14 ms, unas 400 llamadas, 1,7 M triángulos). Pendiente: path tracer y horneado nocturno, sondas por zona, niveles de detalle e impostores, tela simulada, marcas de arrastre, matte painting y vallas por modo (F7). Falta lo tuyo: aprobar proporciones, cámaras y el concept art.
 **Listo cuando:** los 5 ambientes alcanzan los FPS objetivo con 6 caballeros en la arena.
 **Riesgo y plan B:** que un horneado no quepa en una noche. Se hornea por zonas y con menos muestras más eliminación de ruido.
 
@@ -1315,40 +1316,41 @@ Si empezamos en la segunda quincena de diciembre de 2026, la Demo 1.0 estaría l
 **Depende de:** F3 (cuerpo) y F4 (túneles).
 
 **Escena**
-- [ ] (C) Sala de la Armería: antorchas, mesa de trabajo, soportes y el caballero girando en el centro
-- [ ] (C) Transición de cámara desde el túnel del rastrillo
+- [x] (C) Sala de la Armería: antorchas, mesa de trabajo, soportes y el caballero girando en el centro
+- [ ] (C) Transición de cámara desde el túnel del rastrillo *(pendiente: ahora se entra desde el menú)*
 
 **Sistema de ranuras**
-- [ ] (C) Las 16 ranuras, cada pieza con su ficha de datos: ranura, época, cobertura, peso, sonidos, compatibilidades y partes del cuerpo que oculta
-- [ ] (C) Reglas de compatibilidad de la sección 7 y prueba automática de *clipping*
-- [ ] (C) Cambiar una pieza en menos de 100 ms
-- [ ] (C) Miniaturas de cada pieza renderizadas solas
+- [x] (C) Las 16 ranuras, cada pieza con su ficha de datos: ranura, época, cobertura, peso, ruido, compatibilidades y partes del cuerpo que oculta *(`data/piezas.json`, 55 piezas; los sonidos por pieza llegan con el audio de F8)*
+- [x] (C) Reglas de compatibilidad de la sección 7 y prueba automática de *clipping* *(capas apiladas por grosor; la prueba recorre 5184 combinaciones)*
+- [x] (C) Cambiar una pieza en menos de 100 ms *(de 6 a 18 ms en el navegador)*
+- [ ] (C) Miniaturas de cada pieza renderizadas solas *(pendiente: la lista usa nombres y época)*
 
 **Interfaz**
-- [ ] (C) Ranuras, acabados, colores de tela (tintes históricos) y desgaste (de nuevo a herrumbroso)
-- [ ] (C) Datos honestos: protección por zona, peso, movilidad, gasto de estamina, campo de visión y ruido
-- [ ] (C) Caballeros prediseñados como punto de partida
+- [x] (C) Ranuras, acabados, colores de tela (tintes históricos) y desgaste (de nuevo a herrumbroso)
+- [x] (C) Datos honestos: protección por zona, peso, movilidad, gasto de estamina, campo de visión y ruido *(calculados con las mismas fórmulas del combate)*
+- [x] (C) Caballeros prediseñados como punto de partida *(7)*
 
 **Heráldica (primera versión)**
-- [ ] (C) Campo, particiones, piezas honorables, unas 20 figuras (40 al completar A9), esmaltes y metales
-- [ ] (C) Generación en SVG convertida en textura, con la pintura envejecida encima
-- [ ] (C) Aplicación al escudo y a la sobreveste
-- [ ] (C) Las 4 casas como plantillas
+- [x] (C) Campo, particiones, piezas honorables, unas 20 figuras (40 al completar A9), esmaltes y metales *(21 figuras, 7 particiones, 10 piezas, modo heraldista)*
+- [x] (C) Generación en SVG convertida en textura, con la pintura envejecida encima
+- [x] (C) Aplicación al escudo y a la sobreveste *(y a estandartes y escudos de la arena)*
+- [x] (C) Las 4 casas como plantillas
 
 **Rostro**
-- [ ] (C) De 8 a 12 rostros base con morphs (mandíbula, nariz, cejas), tono de piel, edad y cicatrices
-- [ ] (C) Cabello y barba
+- [x] (C) De 8 a 12 rostros base con morphs (mandíbula, nariz, cejas), tono de piel, edad y cicatrices *(12 bases procedurales)*
+- [x] (C) Cabello y barba
 
 **Guardado**
-- [ ] (C) Hasta 12 caballeros guardados en IndexedDB
-- [ ] (C) Carta del caballero: PNG con los datos dentro, para exportar e importar
+- [x] (C) Hasta 12 caballeros guardados en IndexedDB
+- [x] (C) Carta del caballero: PNG con los datos dentro, para exportar e importar *(bloque iTXt en UTF-8; también se importa arrastrándola)*
 
 **Rendimiento**
-- [ ] (C) Fusión de piezas al salir de la Armería
+- [x] (C) Fusión de piezas *(cambio: el caballero se genera ya fundido, una malla con pieles y una llamada por material)*
 
 **Armaduras en paralelo:** cierre de A4; A5 Milanés.
 
 **Entregable:** la Armería completa conectada al duelo.
+**Estado (16 de diciembre de 2026):** hecho por la parte de Claude. Todas las piezas se generan por código sobre el cuerpo (sin modelos externos salvo el bacinete del Taller), y el duelo usa la armadura calculada a partir del equipo. Las piezas son de calidad de prototipo, no de museo: A4 y A5 tienen ya su versión procedural, a pulir en el Taller. Pendiente: transición desde el túnel, miniaturas, sonidos por pieza y un nivel de detalle para el bacinete del Taller (320 000 triángulos). Falta lo tuyo: crear tu caballero y decirme qué piezas desentonan.
 **Listo cuando:** creas un caballero único en menos de 5 minutos, lo guardas, lo exportas como carta y lo llevas a un duelo.
 **Riesgo y plan B:** demasiadas combinaciones que se atraviesan. Se endurecen las reglas de compatibilidad y la prueba automática recorre todas las combinaciones de cada ranura.
 

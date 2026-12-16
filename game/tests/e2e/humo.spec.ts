@@ -63,6 +63,48 @@ test('el rincón de la arena (F2) carga el bacinete del Taller sin errores', asy
   expect(errores).toEqual([]);
 });
 
+test('la Gran Liza (F4) carga con público, ambientes y seis caballeros', async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.goto('/?escena=arena&stats&sinpanel&vista=general');
+  await esperarListo(page);
+  await page.waitForTimeout(3000);
+  for (const a of ['noche', 'lluvia', 'amanecer']) {
+    await page.evaluate((n) => (window as unknown as { __liza: { ponerAmbiente: (n: string) => Promise<void> } }).__liza.ponerAmbiente(n), a);
+    await page.waitForTimeout(800);
+  }
+  const stats = await page.evaluate(() => (window as unknown as { __liza: { stats: { llamadas: number; triangulos: number } } }).__liza.stats);
+  expect(stats.llamadas).toBeLessThan(800);
+  expect(stats.triangulos).toBeLessThan(3_000_000);
+  expect(errores).toEqual([]);
+});
+
+test('la Armería (F5): cambiar piezas, guardar y usar el caballero en el duelo', async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.goto('/');
+  await esperarListo(page);
+  await page.locator('[data-accion="armeria"]').click();
+  await page.locator('[data-ranura="yelmo"]').waitFor();
+  // Elegir la visera de perro obliga a llevar bacinete (regla de compatibilidad).
+  await page.locator('[data-ranura="yelmo"]').selectOption('nasal');
+  await page.locator('[data-ranura="visera"]').selectOption('visera_perro');
+  await expect(page.locator('[data-ranura="yelmo"]')).toHaveValue('bacinete');
+  await page.locator('[data-ranura="torsoPlacas"]').selectOption('peto');
+  await page.waitForTimeout(500);
+  // El caballero se rehace en menos de 100 ms.
+  const ms = Number(await page.locator('[data-ms]').getAttribute('data-ms'));
+  expect(ms).toBeLessThan(100);
+  await page.locator('[data-accion="usar"]').click();
+  await page.waitForFunction(() => (window as unknown as { __liza: { estado: () => { pantalla: string } } }).__liza.estado().pantalla === 'menu');
+  await page.locator('[data-accion="duelo"]').click();
+  await page.waitForFunction(() => ((window as unknown as { __liza: { estado: () => { tick: number } } }).__liza.estado()?.tick ?? 0) > 10, null, { timeout: 15_000 });
+  const peto = await page.evaluate(() => {
+    const p = (window as unknown as { __liza: { partida: { duelo: { luchadores: { armadura: { zonas: { torso: string[] } } }[] } } } }).__liza.partida;
+    return p.duelo.luchadores[0]!.armadura.zonas.torso[0];
+  });
+  expect(peto).toBe('placas');
+  expect(errores).toEqual([]);
+});
+
 test('el Taller genera, hornea y exporta el bacinete', async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto('/taller/');

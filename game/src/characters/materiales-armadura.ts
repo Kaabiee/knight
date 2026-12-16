@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { uniform } from 'three/tsl';
 import {
   METALES, crearMaterialCuero, crearMaterialMalla, crearMaterialMetal, crearMaterialTela,
   type Agujeros, type ParamsMetal, type UniformesMetal,
@@ -15,9 +16,15 @@ export class MaterialesArmadura {
   readonly laton: { material: THREE.MeshPhysicalNodeMaterial; u: UniformesMetal };
   private cache = new Map<string, THREE.Material>();
 
-  constructor(readonly params: { acero: ParamsMetal; laton: ParamsMetal } = { acero: { ...METALES.acero }, laton: { ...METALES.laton } }) {
-    this.acero = crearMaterialMetal(params.acero);
-    this.laton = crearMaterialMetal(params.laton, true);
+  /** `humedad`: uniforme compartido (el del ambiente) en lugar de uno propio. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  constructor(readonly params: { acero: ParamsMetal; laton: ParamsMetal } = { acero: { ...METALES.acero }, laton: { ...METALES.laton } }, humedad?: any) {
+    const uniformes = (p: ParamsMetal): UniformesMetal => ({
+      color: uniform(p.color.clone()), pulido: uniform(p.pulido), martillado: uniform(p.martillado), rayado: uniform(p.rayado), desgaste: uniform(p.desgaste),
+      suciedad: uniform(p.suciedad), oxido: uniform(p.oxido), aceite: uniform(p.aceite), humedad: humedad ?? uniform(p.humedad), semilla: uniform(p.semilla),
+    });
+    this.acero = crearMaterialMetal(params.acero, false, undefined, uniformes(params.acero));
+    this.laton = crearMaterialMetal(params.laton, true, undefined, uniformes(params.laton));
   }
 
   obtener(nombre: string, agujeros?: Agujeros): THREE.Material {
