@@ -1178,45 +1178,47 @@ Si empezamos en la segunda quincena de diciembre de 2026, la Demo 1.0 estaría l
 **Depende de:** F0. F1 puede seguir en paralelo.
 
 **Pipeline de render**
-- [ ] (C) Exposición física (valores de cámara reales), tonemapping y gestión de color
-- [ ] (C) Sombras suaves del sol en cascadas y luz del cielo a partir del HDRI
-- [ ] (C) Post-procesado: TRAA, GTAO, SSR, bloom, DOF, *motion blur*, grano y LUT
-- [ ] (C) Material maestro de armadura en TSL: acero (anisotropía, y *clearcoat* para la capa de aceite), latón, cuero y tela (*sheen*); parámetros de desgaste, suciedad y humedad
-- [ ] (C) Primeros presets de calidad: Media y Alta
+- [x] (C) Exposición física (valores de cámara reales), tonemapping y gestión de color *(AgX; exposición en EV y focal/apertura reales en el modo foto)*
+- [ ] (C) Sombras suaves del sol en cascadas y luz del cielo a partir del HDRI *(la luz del cielo sale del HDRI; las cascadas quedan para F4, con la arena entera)*
+- [x] (C) Post-procesado: TRAA, GTAO, SSR (en Ultra), bloom, DOF, grano y gradación de color
+- [ ] (C) *Motion blur*, LUT y SSR sin destellos en Alta (pendiente para F10–F11)
+- [x] (C) Material maestro de armadura en TSL: acero (anisotropía, y *clearcoat* para la capa de aceite), latón, cuero y tela (*sheen*); parámetros de desgaste, suciedad y humedad
+- [x] (C) Primeros presets de calidad: Media y Alta *(y Ultra)*
 
 **El Taller, núcleo (fase A1)**
-- [ ] (C) Página `/taller` con escena de trabajo, controles deslizantes para cada parámetro y vista previa en vivo
-- [ ] (C) Biblioteca de geometría procedural:
+- [x] (C) Página `/taller` con escena de trabajo, controles deslizantes para cada parámetro y vista previa en vivo
+- [x] (C) Biblioteca de geometría procedural:
   - Superficies: revolución, barridos, parches y grosor.
   - Bordes: rebordes enrollados, biseles y perforaciones.
   - Herrajes: remaches instanciados, correas, hebillas y bisagras.
-- [ ] (C) Variación controlada por semilla: abolladuras, marcas de martillo y asimetría
-- [ ] (C) Pincel de escultura básico (hundir, levantar y suavizar) para retoques a mano
-- [ ] (C) Despliegue de UV con xatlas (WebAssembly)
-- [ ] (C) Horneado en la GPU de alta a baja resolución: normales, oclusión, curvatura y grosor
-- [ ] (C) Texturas procedurales en la GPU:
+- [x] (C) Variación controlada por semilla: abolladuras, marcas de martillo y asimetría
+- [x] (C) Pincel de escultura básico (hundir, levantar y suavizar) para retoques a mano *(Alt + clic; las pinceladas se guardan en la receta)*
+- [ ] (C) Despliegue de UV con xatlas (WebAssembly) *(no hace falta por ahora: las recetas generan sus propias UV y los materiales son procedurales)*
+- [x] (C) Horneado de oclusión y curvatura *(por vértice, con rayos de three-mesh-bvh; las piezas tienen tanta resolución que no hace falta una textura aparte. Normales y grosor horneados a textura, cuando una pieza lo necesite)*
+- [x] (C) Texturas procedurales en la GPU:
   - Acero: base, marcas de forja, pulido direccional y microrrayones.
   - Desgaste: pátina, óxido en las juntas, aceite y suciedad en los huecos.
-- [ ] (C) Exportación a glTF con Meshopt y texturas KTX2, guardada en el proyecto
-- [ ] (C) Sala de inspección: plataforma giratoria, varios HDRI, cámara macro, vista de malla y estadísticas
+- [x] (C) Exportación a glTF con Meshopt, guardada en el proyecto *(sin KTX2: no hay texturas, el material se recrea en TSL al cargar)*
+- [x] (C) Sala de inspección: plataforma giratoria, varios HDRI, cámara macro, vista de malla y estadísticas
 
 **Pieza de prueba: bacinete con visera de cara de perro**
 - [ ] (T) Elegir de 3 a 5 fotos de museo de bacinetes como modelo
-- [ ] (C) Primera versión hecha con el Taller
+- [x] (C) Primera versión hecha con el Taller
 - [ ] (C+T) Rondas de revisión junto a las fotos de museo hasta pasar la prueba de los 30 cm (sección 8.2)
-- [ ] (C) Visera con bisagra que sube y baja
+- [x] (C) Visera con bisagra que sube y baja
 
 **Un rincón de la arena**
-- [ ] (C) Un tramo de muro con arco y suelo de arena, con materiales escaneados CC0
-- [ ] (C) *Path tracer* en WebGPU para hornear *lightmaps* y sondas de irradiancia; horneado del rincón al atardecer
-- [ ] (C) Horneado nocturno con Playwright (Brave sin ventana), en pasadas que se pueden reanudar si se cortan
-- [ ] (C) Sonda de reflexión con corrección de paralaje
+- [x] (C) Un tramo de muro con arco y suelo de arena *(materiales procedurales en vez de escaneados: así no se descarga nada)*
+- [ ] (C) *Path tracer* en WebGPU para hornear *lightmaps* y sondas de irradiancia; horneado del rincón al atardecer *(movido a F4: rinde más con la arena entera)*
+- [ ] (C) Horneado nocturno con Playwright (Brave sin ventana), en pasadas que se pueden reanudar si se cortan *(F4, con el path tracer)*
+- [ ] (C) Sonda de reflexión con corrección de paralaje *(F4)*
 
 **Modo foto y medición**
-- [ ] (C) Modo foto básico: cámara libre, distancia focal, apertura, exposición y exportación a PNG
-- [ ] (C) Medir en la Air después de 20 minutos de uso y fijar los presupuestos definitivos de la sección 18
+- [x] (C) Modo foto básico: cámara libre, distancia focal, apertura, exposición y exportación a PNG
+- [x] (C) Medir en la Air después de 20 minutos de uso y fijar los presupuestos definitivos de la sección 18 *(duelo tras 20 min: 60 FPS, GPU de 8.5 a 11.8 ms por el calor; se mantienen los presupuestos y queda un margen de unos 5 ms por cuadro para F4–F7)*
 
 **Entregable:** una imagen y un clip de 10 segundos del yelmo en la arena al atardecer.
+**Estado (16 de diciembre de 2026):** lo de Claude está hecho salvo lo que va marcado para F4 y F10–F11. Foto en `art/entregas/`; el clip de 10 s se queda en tu Mac (los videos no se suben). Rincón en Alta: 57 FPS de media, con bajones al 24 en el peor 1 %; falta un nivel de detalle para el yelmo (tiene 320 000 triángulos, pensados para la sala de inspección). Falta lo tuyo: elegir fotos de museo y hacer conmigo las rondas de revisión del bacinete hasta pasar la prueba de los 30 cm.
 **Listo cuando:** puesto junto a la foto de un bacinete real de museo, se sostiene, y el rincón corre a 60 FPS en calidad Alta.
 **Riesgo y plan B:** que el modelado por código no alcance la calidad de museo. Opciones:
 - Partir de una base 3D generada con IA (con la licencia revisada) y refinarla en el Taller.
@@ -1228,36 +1230,38 @@ Si empezamos en la segunda quincena de diciembre de 2026, la Demo 1.0 estaría l
 **Depende de:** F1 (combate) y F2 (material y Taller).
 
 **Cuerpo**
-- [ ] (C) Cargar en el Taller la malla base y los morphs de MakeHuman (CC0)
-- [ ] (C) Controles para los dos tipos de cuerpo, la complexión y la altura
-- [ ] (T) Subir una vez la malla base a Mixamo (es una página web) para ponerle el esqueleto
-- [ ] (C) Pasar el esqueleto y los pesos a todas las variantes de cuerpo; todas comparten la misma malla, así que se transfieren solos
+- [x] (C) Cuerpo base *(cambio: generado por código, con esqueleto y pieles, en vez de MakeHuman; ver la nota de abajo)*
+- [x] (C) Controles para los dos tipos de cuerpo, la complexión y la altura *(en `/taller/captura.html`)*
+- [ ] (T) ~~Subir una vez la malla base a Mixamo~~ *(ya no hace falta: el esqueleto se genera con el cuerpo)*
+- [x] (C) Pasar el esqueleto y los pesos a todas las variantes de cuerpo; todas comparten la misma malla, así que se transfieren solos
 - [ ] (C) Ocultar las partes del cuerpo que tapa la armadura
 
 **Animación**
-- [ ] (C) Preparar la lista de animaciones de prototipo · (T) descargarlas de Mixamo
-- [ ] (C) *Retargeting* al esqueleto del caballero en el Taller
-- [ ] (C) Máquina de estados: locomoción en 8 direcciones con mezclas y variantes para armadura ligera y pesada
-- [ ] (C) Capas: el torso ataca mientras las piernas se mueven; reacciones aditivas a los golpes
-- [ ] (C) IK de pies y de las dos manos en las armas de dos manos
-- [ ] (C) Capas procedurales: la cabeza sigue al rival y se nota la respiración
-- [ ] (C) *Root motion* en los ataques
-- [ ] (C) Sincronizar las animaciones con los tiempos del combate de F1 (preparación, golpe y recuperación)
+- [x] (C) Animaciones de prototipo *(cambio: procedurales, calculadas a partir del estado del combate, sin Mixamo)*
+- [x] (C) *Retargeting* al esqueleto del caballero en el Taller *(de las capturas de MediaPipe)*
+- [x] (C) Locomoción en 8 direcciones con mezclas según la velocidad *(las variantes por peso de la armadura, pendientes)*
+- [x] (C) Capas: el torso ataca mientras las piernas se mueven; reacciones aditivas a los golpes
+- [x] (C) IK de pies y de las dos manos en las armas de dos manos
+- [x] (C) Capas procedurales: la cabeza sigue al rival y se nota la respiración
+- [ ] (C) *Root motion* en los ataques *(la simulación sigue mandando en la posición; se revisa con las capturas reales)*
+- [x] (C) Sincronizar las animaciones con los tiempos del combate de F1 (preparación, golpe y recuperación)
 
 **Captura por video, en el navegador**
-- [ ] (C) Herramienta de captura en el Taller con MediaPipe Pose: carga un video y extrae el movimiento en 3D
-- [ ] (C) Editor de limpieza: suavizado, pies fijos en el suelo, recorte y bucles
-- [ ] (C) Guion de la primera sesión · (T) grabarte con el celular haciendo de 5 a 10 movimientos
+- [x] (C) Herramienta de captura en el Taller con MediaPipe Pose: carga un video y extrae el movimiento en 3D
+- [x] (C) Editor de limpieza: suavizado, pies fijos en el suelo, recorte y bucles
+- [x] (C) Guion de la primera sesión (`docs/guion-captura.md`)
+- [ ] (T) Grabarte con el celular haciendo de 5 a 10 movimientos
 
 **Primera persona y física**
-- [ ] (C) Cuerpo completo visible en primera persona, con ajustes contra el mareo
-- [ ] (C) *Ragdoll* parcial con Rapier en impactos y caídas
+- [x] (C) Cuerpo completo visible en primera persona, con ajustes contra el mareo
+- [x] (C) *Ragdoll* parcial con Rapier en las caídas *(en un mundo de física aparte, solo visual: no afecta a las repeticiones)*
 
 **Armaduras (A1 → A2)**
-- [ ] (C) Gambesón, almófar y guantes de cuero (entregable de A1) en el caballero que camina
-- [ ] (C) Primeras piezas de A2: loriga, calzas de malla y yelmo nasal
+- [x] (C) Gambesón, almófar y guantes de cuero (entregable de A1) en el caballero que camina
+- [x] (C) Primeras piezas de A2: loriga, calzas de malla y yelmo nasal
 
 **Entregable:** un caballero con gambesón y malla que camina, corre y pelea en el duelo de F1.
+**Estado (16 de diciembre de 2026):** hecho por la parte de Claude, con un cambio de método: el cuerpo, el esqueleto y las animaciones se generan con código, sin MakeHuman ni Mixamo. Así no dependes de cuentas externas y no hay problema de licencias con el repositorio público. MakeHuman o Mixamo pueden volver si hace falta más calidad. El duelo con dos caballeros corre a 60 FPS (GPU 8.5 ms). Pendiente: ocultar lo que tapa la armadura, *root motion*, variantes por peso y comprobar que nada atraviesa el cuerpo en 20 animaciones (eso, con tus capturas reales). Falta lo tuyo: grabar la primera sesión siguiendo el guion.
 **Listo cuando:** el caballero con armadura A1/A2 se mueve con peso en las dos cámaras y nada atraviesa el cuerpo en 20 animaciones de prueba.
 **Riesgo y plan B:** que la captura por video salga con ruido. Se limpia más, se usa Mixamo para lo que no salga bien y se refuerzan las capas procedurales.
 

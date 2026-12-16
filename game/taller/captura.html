@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Captura de movimiento · El Taller</title>
+    <link rel="stylesheet" href="/src/ui/base.css" />
+    <style>
+      .lil-gui.root { --background-color: rgba(18, 16, 13, 0.92); --title-background-color: #2a241b; --number-color: #d6b26a; --width: 300px; position: fixed; top: 10px; right: 10px; }
+      #video { position: fixed; left: 12px; bottom: 12px; width: 320px; border: 1px solid #4a4031; border-radius: 4px; background: #000; }
+      #aviso { position: fixed; left: 12px; top: 12px; max-width: 440px; font-size: 13px; line-height: 1.5; color: #e8dfcc; background: rgba(18,16,13,.85); padding: 10px 14px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <canvas id="lienzo"></canvas>
+    <video id="video" muted playsinline></video>
+    <div id="aviso">Graba con el celular de 5 a 10 movimientos (de cuerpo entero, de frente, con buena luz) y carga el video aquí. Todo se procesa en tu Mac: el video no sale de él.</div>
+    <script type="module">window.__liza = { errores: [] };</script>
+    <script type="module" src="./captura-app.ts"></script>
+  </body>
+</html>

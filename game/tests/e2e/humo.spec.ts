@@ -75,3 +75,12 @@ test('el Taller genera, hornea y exporta el bacinete', async ({ page }) => {
   expect(r.bytes).toBeGreaterThan(100_000);
   expect(errores).toEqual([]);
 });
+
+test('la captura de movimiento carga MediaPipe Pose', async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.goto('/taller/captura.html');
+  await esperarListo(page);
+  const ok = await page.evaluate(async () => !!(await (window as unknown as { __liza: { prepararDetector: () => Promise<unknown> } }).__liza.prepararDetector()));
+  expect(ok).toBe(true);
+  expect(errores.filter((e) => !e.includes('404'))).toEqual([]);
+});

@@ -22,3 +22,16 @@ for (const h of HDRIS) {
   writeFileSync(destino, datos);
   console.log(`  descargado  ${h.destino} (${(datos.length / 1024 / 1024).toFixed(1)} MB)`);
 }
+
+// Modelo de MediaPipe Pose para la captura de movimiento del Taller (Apache-2.0). Solo desarrollo.
+const MODELOS = [
+  { url: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task', destino: 'game/taller/modelos/pose_landmarker_full.task' },
+];
+for (const m of MODELOS) {
+  const destino = join(RAIZ, m.destino);
+  if (existsSync(destino)) { console.log(`  ya existe  ${m.destino}`); continue; }
+  const datos = Buffer.from(await (await fetch(m.url, { headers: UA })).arrayBuffer());
+  mkdirSync(dirname(destino), { recursive: true });
+  writeFileSync(destino, datos);
+  console.log(`  descargado  ${m.destino} (${(datos.length / 1024 / 1024).toFixed(1)} MB)`);
+}

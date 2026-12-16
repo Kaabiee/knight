@@ -8,3 +8,9 @@ Medición automática con Playwright y Brave (`npm run rendimiento`): 60 s por e
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-15 18:37 | F0/F1 | Esfera de acero (F0) | WebGPU | 60.0 | 56.2 | 18.3 | 4.94 | 9 | 70.433 | 40 MB |
 | 2026-12-15 18:38 | F0/F1 | Duelo en gris (F1) | WebGPU | 60.0 | 55.2 | 20.9 | 3.81 | 58 | 12.169 | 58 MB |
+| 2026-12-16 10:25 | F2/F3 | Esfera de acero (F0) | WebGPU | 60.0 | 52.9 | 19.0 | 4.21 | 32 | 142.640 | 48 MB |
+| 2026-12-16 10:26 | F2/F3 | Duelo con caballeros (F3) | WebGPU | 60.0 | 53.3 | 19.1 | 8.46 | 111 | 39.120 | 77 MB |
+| 2026-12-16 10:30 | F2/F3 | Rincón con bacinete (F2) | WebGPU | 57.4 | 24.4 | 48.7 | 30.46 | 52 | 364.514 | 412 MB |
+| 2026-12-16 10:52 | F2/F3 | Duelo con caballeros (F3) (tras 20 min) | WebGPU | 60.0 | 53.4 | 19.0 | 11.80 | 111 | 39.120 | 71 MB |
+
+**Nota F2/F3:** tras 20 minutos la GPU de la Air tarda un 40 % más por el calor (8.5 → 11.8 ms en el duelo), pero los FPS no bajan. El rincón de F2 no llega aún a 60 FPS estables: el bacinete tiene 320 000 triángulos (detalle de inspección) y falta su nivel de detalle para el juego (F11).

@@ -125,29 +125,43 @@ export class ConstructorPiel {
       }
     });
     const fila = seg + 1;
+    // Orientación: la normal del primer cuadro debe apuntar hacia fuera del eje; si no, se invierte
+    // el orden de todos los triángulos del tubo (si no, se verían por dentro).
+    const P = (i: number) => new THREE.Vector3(this.pos[i * 3], this.pos[i * 3 + 1], this.pos[i * 3 + 2]);
+    const k0 = Math.floor((anillos.length - 1) / 2), j0 = Math.floor(seg / 4);
+    const a0 = base + k0 * fila + j0;
+    const nTri = new THREE.Vector3().crossVectors(P(a0 + 1).sub(P(a0)), P(a0 + fila).sub(P(a0)));
+    const fuera = P(a0).sub(anillos[k0]!.c);
+    const invertir = nTri.dot(fuera) < 0;
     for (let k = 0; k < anillos.length - 1; k++) {
       for (let j = 0; j < seg; j++) {
         if (op.conservar && !op.conservar(k, j / seg)) continue;
         const a = base + k * fila + j, b = a + 1, c = a + fila, d = c + 1;
-        this.idx.push(a, b, c, b, d, c);
+        if (invertir) this.idx.push(a, c, b, b, c, d);
+        else this.idx.push(a, b, c, b, d, c);
       }
     }
-    const tapa = (k: number, invertir: boolean) => {
+    // Tapa: su normal debe apuntar hacia fuera del tubo (lejos del anillo vecino).
+    const tapa = (k: number) => {
       const r = anillos[k]!;
+      const vecino = anillos[k === 0 ? 1 : k - 1]!.c;
       const centro = this.pos.length / 3;
       this.pos.push(r.c.x, r.c.y, r.c.z);
       const { i, w } = this.pesosA(r.pesos);
       this.si.push(...i);
       this.sw.push(...w);
       this.uvs.push(0.5, k ? 1 : 0);
+      const a1 = base + k * fila;
+      const n = new THREE.Vector3().crossVectors(P(a1).sub(r.c), P(a1 + 1).sub(r.c));
+      const alReves = n.dot(r.c.clone().sub(vecino)) < 0;
       for (let j = 0; j < seg; j++) {
         const a = base + k * fila + j;
-        if (invertir) this.idx.push(centro, a + 1, a);
+        if (alReves) this.idx.push(centro, a + 1, a);
         else this.idx.push(centro, a, a + 1);
       }
     };
-    if (op.tapaInicio) tapa(0, false);
-    if (op.tapaFin) tapa(anillos.length - 1, true);
+    if (op.tapaInicio) tapa(0);
+    if (op.tapaFin) tapa(anillos.length - 1);
     this.cerrarGrupo();
   }
 

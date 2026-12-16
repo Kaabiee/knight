@@ -5,6 +5,7 @@ import { zonasMundo, type Luchador } from '../combat/luchador.ts';
 import { LIZA, type Duelo } from '../modes/duelo.ts';
 import { Caballero, atuendoDeArmadura } from '../characters/caballero.ts';
 import { Animador } from '../animation/animador.ts';
+import { Ragdoll } from '../animation/ragdoll.ts';
 import type { MaterialesArmadura } from '../characters/materiales-armadura.ts';
 import type { PiezaCargada } from '../characters/cargar-armadura.ts';
 import { asegurarAtributosHorneado, crearMaterialArena } from './materiales.ts';
@@ -30,6 +31,8 @@ function _entre(m: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3, grosor = 
 interface Maniqui {
   caballero: Caballero;
   animador: Animador;
+  ragdoll: Ragdoll;
+  ultimoGolpe: THREE.Vector3;
   espada: THREE.Group;
   destello: number;
   caida: number;
@@ -66,6 +69,7 @@ export class VistaDuelo {
     // Se rehacen los caballeros: la armadura puede haber cambiado en el menú.
     for (const m of this.maniquis) {
       this.grupo.remove(m.caballero.grupo, m.espada);
+      m.ragdoll.desactivar();
       m.caballero.malla.geometry.dispose();
     }
     this.maniquis = d.luchadores.map((l, i) => this.construirManiqui(l, i === 0 ? 0x24457a : 0x7a2424));
@@ -136,7 +140,7 @@ export class VistaDuelo {
     pomo.position.y = 0.05 - l.arma.largoMango;
     espada.add(hoja, cruz, empunadura, pomo);
     this.grupo.add(espada);
-    return { caballero, animador: new Animador(caballero), espada, destello: 0, caida: 0 };
+    return { caballero, animador: new Animador(caballero), ragdoll: new Ragdoll(caballero), ultimoGolpe: new THREE.Vector3(0, 0, 1), espada, destello: 0, caida: 0 };
   }
 
   /** Empujón visual al recibir un golpe, desde la posición del atacante. */
@@ -149,6 +153,7 @@ export class VistaDuelo {
     const x = (dx * Math.cos(l.yaw) - dz * Math.sin(l.yaw)) / n;
     const z = (-dx * Math.sin(l.yaw) - dz * Math.cos(l.yaw)) / n;
     m.animador.golpear({ x, z }, fuerte ? 1 : 0.5);
+    m.ultimoGolpe.set(dx / n, 0, dz / n);
   }
 
   /** Posición de los ojos del luchador (para la cámara en primera persona). */
@@ -226,10 +231,19 @@ export class VistaDuelo {
     const velLocal = { x: vx * Math.cos(yaw) - vz * Math.sin(yaw), z: -vx * Math.sin(yaw) - vz * Math.cos(yaw) };
     const rival = this.duelo.luchadores[1 - i]!;
     const rp = lerpV(rival.prevPos, rival.pos, alfa);
+    // Al caer manda la física (ragdoll); al empezar otro asalto vuelve la animación.
+    if (l.estado === 'caido') {
+      if (!m.ragdoll.activo) m.ragdoll.activar(m.ultimoGolpe.clone().multiplyScalar(45).add(new THREE.Vector3(0, 8, 0)));
+      m.ragdoll.actualizar(dt);
+      m.destello = Math.max(0, m.destello - dt * 6);
+      m.caballero.destellar(m.destello);
+      return;
+    }
+    if (m.ragdoll.activo) m.ragdoll.desactivar();
     m.animador.actualizar({
       pos: new THREE.Vector3(pos.x, 0, pos.z), yaw, velLocal, estado: l.estado, t: l.t,
       cruz: tmpA.clone(), punta: tmpB.clone(), patada: this.duelo.extensionPatadaRender(l),
-      mirar: new THREE.Vector3(rp.x, 1.66, rp.z), caida: m.caida, primeraPersona: this.ocultarCabezaDe === i,
+      mirar: new THREE.Vector3(rp.x, 1.66, rp.z), caida: 0, primeraPersona: this.ocultarCabezaDe === i,
     }, dt);
 
     m.destello = Math.max(0, m.destello - dt * 6);

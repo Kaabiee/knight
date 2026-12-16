@@ -28,8 +28,8 @@ export async function iniciarEscenaRincon(canvas: HTMLCanvasElement): Promise<vo
   sol.position.set(-6, 3.2, -7);
   sol.target.position.set(0, 1, 1.5);
   sol.castShadow = true;
-  sol.shadow.mapSize.set(4096, 4096);
-  Object.assign(sol.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 });
+  sol.shadow.mapSize.set(2048, 2048);
+  Object.assign(sol.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 30 });
   sol.shadow.bias = -0.0003;
   sol.shadow.normalBias = 0.02;
   escena.add(sol, sol.target);

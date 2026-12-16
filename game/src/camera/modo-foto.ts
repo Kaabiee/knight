@@ -12,7 +12,8 @@ export class ModoFoto {
     apertura: 4, // f/
     foco: 2.5, // m
     exposicion: 0, // EV
-    profundidad: true,
+    profundidad: false, // en vivo (cuesta ~14 ms de GPU)
+    desenfoqueEnFoto: true, // la foto PNG sí lo lleva
     grano: 0.025,
     vineta: 0.3,
     calidez: 0.15,
@@ -36,7 +37,8 @@ export class ModoFoto {
     this.gui.add(p, 'focal', 14, 200, 1).name('Distancia focal (mm)').onChange(() => this.aplicar()).listen();
     this.gui.add(p, 'apertura', 1.4, 22, 0.1).name('Apertura (f/)').onChange(() => this.aplicar()).listen();
     this.gui.add(p, 'foco', 0.3, 30, 0.01).name('Foco (m)').onChange(() => this.aplicar()).listen();
-    this.gui.add(p, 'profundidad').name('Desenfoque').onChange(() => this.aplicar());
+    this.gui.add(p, 'profundidad').name('Desenfoque en vivo').onChange(() => this.aplicar());
+    this.gui.add(p, 'desenfoqueEnFoto').name('Desenfoque en la foto');
     this.gui.add(p, 'exposicion', -3, 3, 0.05).name('Exposición (EV)').onChange(() => this.aplicar());
     const g = this.gui.addFolder('Revelado');
     g.add(p, 'calidez', -1, 1, 0.01).name('Calidez').onChange(() => this.aplicar());
@@ -83,9 +85,12 @@ export class ModoFoto {
   }
 
   async foto(): Promise<void> {
-    this.pipeline.render(0);
-    await new Promise<void>((ok) => requestAnimationFrame(() => ok()));
+    const conDOF = this.params.desenfoqueEnFoto && !this.params.profundidad;
+    if (conDOF) this.pipeline.activarDOF(true);
+    // Unos cuadros para que el antialiasing temporal se asiente con el desenfoque.
+    for (let i = 0; i < 12; i++) await new Promise<void>((ok) => requestAnimationFrame(() => ok()));
     const blob = await new Promise<Blob | null>((ok) => this.renderer.domElement.toBlob(ok, 'image/png'));
+    if (conDOF) this.pipeline.activarDOF(false);
     if (blob) await this.guardar(`foto-${marca()}.png`, blob);
   }
 

@@ -35,3 +35,6 @@ game/node_modules/
 # Clips de video de las entregas (pesan mucho; las fotos sí se suben)
 art/entregas/*.webm
 art/entregas/*.mp4
+
+# Modelos descargables del Taller
+game/taller/modelos/
